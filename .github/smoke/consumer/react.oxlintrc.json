@@ -1,0 +1,9 @@
+{
+  "extends": [
+    "./node_modules/ts-standard/oxlintrc.json",
+    "./node_modules/ts-standard/oxlintrc.react.json",
+    "./node_modules/ts-standard/oxlintrc.react-vite.json"
+  ],
+  "plugins": ["eslint", "typescript", "import", "node", "oxc", "react"],
+  "env": { "builtin": true, "node": true, "browser": true }
+}

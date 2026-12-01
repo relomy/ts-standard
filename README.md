@@ -17,6 +17,8 @@ The package is private and is never published to npm. (The unscoped
 - `tsconfig.json`: the strict options common to the consumer repos. No
   `include` or `files`; the consumer sets those.
 - `oxlintrc.json`: the oxlint base (rules below).
+- `oxlintrc.react.json`: opt-in Rules of Hooks and Exhaustive Deps.
+- `oxlintrc.react-vite.json`: opt-in Fast Refresh checks for Vite.
 - `oxlint-plugin.js`: the oxlint JS plugin the base loads. It needs
   no consumer setup beyond extending the base.
 - `prettier.json`: prettier options pinned to current behavior, including
@@ -88,6 +90,35 @@ them in the consumer. Type-aware rules need `oxlint-tsgolint` and a
 the consumer doesn't list it.
 
 A consumer's own `rules` override the base.
+
+### React and Vite
+
+React consumers can add the React preset after the base in `extends` and add
+`"react"` to the consumer's `plugins` list. Vite consumers can also extend the
+Fast Refresh preset:
+
+```json
+{
+  "extends": [
+    "./node_modules/ts-standard/oxlintrc.json",
+    "./node_modules/ts-standard/oxlintrc.react.json",
+    "./node_modules/ts-standard/oxlintrc.react-vite.json"
+  ],
+  "plugins": ["eslint", "typescript", "import", "node", "oxc", "react"],
+  "env": { "builtin": true, "node": true, "browser": true }
+}
+```
+
+The React preset enables `react/rules-of-hooks` at error and
+`react/exhaustive-deps` at warning for JS, JSX, TS, and TSX. It explicitly
+disables the other React rules selected by the base's correctness, suspicious,
+and performance categories. Recheck those category members when upgrading
+Oxlint. If CI uses `--deny-warnings`, Exhaustive Deps failures block it.
+
+The Vite preset enables `react/only-export-components` for JSX and TSX and
+allows constant exports. Keep framework-specific export exceptions in the
+consumer's overrides. When migrating from ESLint, check the React Compiler
+rules separately. The React preset covers the two Hooks checks.
 
 ### Oxfmt
 

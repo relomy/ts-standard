@@ -7,6 +7,8 @@
   "files": [
     "tsconfig.json",
     "oxlintrc.json",
+    "oxlintrc.react.json",
+    "oxlintrc.react-vite.json",
     "oxlint-plugin.js",
     "prettier.json",
     "oxfmt.json",
