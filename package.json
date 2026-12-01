@@ -9,6 +9,7 @@
     "oxlintrc.json",
     "oxlint-plugin.js",
     "prettier.json",
+    "oxfmt.json",
     "README.md"
   ],
   "dependencies": {
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "24.19.2",
+    "oxfmt": "0.81.0",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
     "prettier": "3.10.0",

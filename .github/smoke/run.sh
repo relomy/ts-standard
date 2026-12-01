@@ -36,6 +36,9 @@ echo "prettier config loads and the good sample is formatted"
 prettier_config="$("$bin/prettier" --find-config-path good.ts)"
 grep -q package.json <<<"$prettier_config"
 
+echo "Oxfmt config loads and the good sample is formatted"
+"$bin/oxfmt" --check -c node_modules/ts-standard/oxfmt.json good.ts
+
 echo "the bad sample must fail lint"
 if out="$("$bin/oxlint" --deny-warnings bad/bad.ts 2>&1)"; then
   echo "bad sample passed lint" >&2
