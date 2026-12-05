@@ -23,14 +23,18 @@ bin="$root/node_modules/.bin"
 
 echo "tsconfig loads and the good sample typechecks"
 "$bin/tsc" --noEmit -p tsconfig.json
-"$bin/tsc" --showConfig -p tsconfig.json | grep -q '"noUncheckedIndexedAccess": true'
+# Capture before grepping: under pipefail, `| grep -q` can exit 141 (SIGPIPE)
+# when grep quits before the writer finishes.
+showconfig="$("$bin/tsc" --showConfig -p tsconfig.json)"
+grep -q '"noUncheckedIndexedAccess": true' <<<"$showconfig"
 
 echo "oxlint base loads and the good sample passes"
 "$bin/oxlint" --deny-warnings good.ts
 
 echo "prettier config loads and the good sample is formatted"
 "$bin/prettier" --check good.ts
-"$bin/prettier" --find-config-path good.ts | grep -q package.json
+prettier_config="$("$bin/prettier" --find-config-path good.ts)"
+grep -q package.json <<<"$prettier_config"
 
 echo "the bad sample must fail lint"
 if out="$("$bin/oxlint" --deny-warnings bad/bad.ts 2>&1)"; then
