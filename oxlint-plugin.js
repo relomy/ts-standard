@@ -15,7 +15,7 @@ export default {
         return {
           Program(node) {
             const length = context.sourceCode.text
-              .split(/\r\n|[\r\n]/)
+              .split(/\r\n|[\r\n\u2028\u2029]/)
               .reduce((sum, line) => sum + line.trim().length, 0);
             const estimate = Math.ceil(length / 4);
             if (estimate <= max) return;

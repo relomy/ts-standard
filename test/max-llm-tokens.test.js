@@ -31,3 +31,14 @@ test("ignores indentation", () => {
 test("ignores blank lines", () => {
   assert.equal(runRule("\n \t\n\n x \n", 1).length, 0);
 });
+
+test("trims each line for all JavaScript line terminators", () => {
+  for (const separator of ["\n", "\r", "\r\n", "\u2028", "\u2029"]) {
+    assert.equal(runRule(` x  ${separator}  y `, 1).length, 0);
+  }
+});
+
+test("counts comments and whitespace within a line", () => {
+  assert.equal(runRule("// x", 1).length, 0);
+  assert.equal(runRule("//  x", 1).length, 1);
+});
