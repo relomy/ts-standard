@@ -49,4 +49,10 @@ fi
 for rule in no-chained-type-assertions no-object-parameters no-reflect-get; do
   grep -q "$rule" <<<"$out" || { echo "expected $rule in output" >&2; echo "$out" >&2; exit 1; }
 done
+echo "a file over the LLM-token budget must fail lint"
+if out="$("$bin/oxlint" --deny-warnings bad/over-budget.ts 2>&1)"; then
+  echo "over-budget sample passed lint" >&2
+  exit 1
+fi
+grep -q "max-llm-tokens" <<<"$out" || { echo "expected max-llm-tokens in output" >&2; echo "$out" >&2; exit 1; }
 echo "smoke ok"

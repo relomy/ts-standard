@@ -17,7 +17,7 @@
     },
     {
       "name": "ts-standard",
-      "specifier": "./require-disable-reason.js"
+      "specifier": "./oxlint-plugin.js"
     }
   ],
   "options": {
@@ -25,10 +25,10 @@
   },
   "rules": {
     "ts-standard/require-disable-reason": "error",
-    "eslint/max-lines": [
+    "ts-standard/max-llm-tokens": [
       "error",
       {
-        "max": 300
+        "max": 5000
       }
     ],
     "eslint/no-undef": "error",
