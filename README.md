@@ -1,8 +1,9 @@
 # ts-standard
 
-Shared TypeScript configuration: a strict tsconfig base, an oxlint base and a
-prettier config, plus two oxlint rules in `oxlint-plugin.js`. There is no build,
-bin, shared check or ratchet in this package.
+Shared TypeScript configuration: a strict tsconfig base, an oxlint base, a
+prettier config and an opt-in Oxfmt config, plus two oxlint rules in
+`oxlint-plugin.js`. There is no build, bin, shared check or ratchet in this
+package.
 
 All rights reserved. This repository is public so it can be installed without
 credentials, but it carries no license and grants no open-source rights.
@@ -33,12 +34,12 @@ npm install --save-dev "github:relomy/ts-standard#<tag>"
 
 Use `npm ci --ignore-scripts`; the package needs no build. The tools are exact,
 optional peer dependencies: `typescript`, `oxlint`, `oxlint-tsgolint`,
-`prettier`. List each tool you use in the consumer's own `devDependencies` at
-exactly this version; there is one tested toolchain. A tool you don't use can
-be left out, so a Prettier-only consumer needs only `prettier`. A consumer that
-uses the tsconfig also needs `@types/node` (the tsconfig sets
-`types: ["node"]`). oxlint JS plugins are alpha, so each version bump is a
-deliberate change.
+`prettier`, `oxfmt`. List each tool you use in the consumer's own
+`devDependencies` at exactly this version; there is one tested toolchain. A
+tool you don't use can be left out, so a Prettier-only consumer needs only
+`prettier`. A consumer that uses the tsconfig also needs `@types/node` (the
+tsconfig sets `types: ["node"]`). oxlint JS plugins are alpha, so each version
+bump is a deliberate change.
 
 Optional does not mean unconstrained. If the consumer already has a different
 version of any of these tools installed, for example an older `typescript`,

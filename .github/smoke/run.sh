@@ -80,7 +80,7 @@ tarball="$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "
 mkdir "$scratch/prettier-only"
 printf '%s\n' '{ "name": "prettier-only", "private": true, "devDependencies": { "prettier": "3.10.0" } }' >"$scratch/prettier-only/package.json"
 (cd "$scratch/prettier-only" && npm install --ignore-scripts --no-audit --no-fund --save-dev "../$tarball")
-for tool in typescript oxlint oxlint-tsgolint; do
+for tool in typescript oxlint oxlint-tsgolint oxfmt; do
   if [ -e "$scratch/prettier-only/node_modules/$tool" ]; then
     echo "$tool was installed into a Prettier-only consumer" >&2
     exit 1
