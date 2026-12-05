@@ -113,9 +113,12 @@ Fast Refresh preset:
 The React preset enables `react/rules-of-hooks` at error and
 `react/exhaustive-deps` at warning for JS, JSX, TS, and TSX. The base's
 correctness, suspicious, and perf categories also apply to the React rules, at
-error. The one exception is `react/react-in-jsx-scope`, which is off because
-the automatic JSX runtime (React 17+) doesn't need React in scope. If CI uses
-`--deny-warnings`, Exhaustive Deps failures block it.
+error. There are two exceptions. `react/react-in-jsx-scope` is off because
+the automatic JSX runtime (React 17+) doesn't need React in scope.
+`react/exhaustive-effect-dependencies` is off because it duplicates
+`react/exhaustive-deps`, which is deliberately a warning. If CI uses
+`--deny-warnings`, Exhaustive Deps failures block it; without that flag they
+are reported but don't fail lint.
 
 The Vite preset enables `react/only-export-components` for JSX and TSX and
 allows constant exports. Keep framework-specific export exceptions in the
