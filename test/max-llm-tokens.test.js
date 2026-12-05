@@ -31,3 +31,24 @@ test("ignores indentation", () => {
 test("ignores blank lines", () => {
   assert.equal(runRule("\n \t\n\n x \n", 1).length, 0);
 });
+
+test("counts comments and sums trimmed lines before rounding", () => {
+  const [report] = runRule(" // a  \r\n  // b\r// c\n", 2);
+  assert.match(report.message, /3 LLM tokens/);
+});
+
+test("reads the budget for each file after the visitor is created", () => {
+  const reports = [];
+  const context = {
+    options: null,
+    report: (report) => reports.push(report),
+    sourceCode: { text: "12345" },
+  };
+  const visitor = plugin.rules["max-llm-tokens"].createOnce(context);
+  context.options = [{ max: 1 }];
+  visitor.Program({ type: "Program" });
+  assert.equal(reports.length, 1);
+  context.options = [{ max: 2 }];
+  visitor.Program({ type: "Program" });
+  assert.equal(reports.length, 1);
+});

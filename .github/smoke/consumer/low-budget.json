@@ -1,0 +1,6 @@
+{
+  "extends": ["./.oxlintrc.json"],
+  "rules": {
+    "ts-standard/max-llm-tokens": ["error", { "max": 0 }]
+  }
+}

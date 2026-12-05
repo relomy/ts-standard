@@ -11,9 +11,9 @@ export default {
   rules: {
     "max-llm-tokens": {
       createOnce(context) {
-        const max = context.options?.[0]?.max ?? 5000;
         return {
           Program(node) {
+            const max = context.options?.[0]?.max ?? 5000;
             const length = context.sourceCode.text
               .split(/\r\n|[\r\n]/)
               .reduce((sum, line) => sum + line.trim().length, 0);

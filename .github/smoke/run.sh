@@ -58,4 +58,10 @@ if out="$("$bin/oxlint" --deny-warnings bad/over-budget.ts 2>&1)"; then
   exit 1
 fi
 grep -q "max-llm-tokens" <<<"$out" || { echo "expected max-llm-tokens in output" >&2; echo "$out" >&2; exit 1; }
+echo "a consumer budget override must take effect"
+if out="$("$bin/oxlint" --deny-warnings -c low-budget.json good.ts 2>&1)"; then
+  echo "sample passed lint with a zero budget" >&2
+  exit 1
+fi
+grep -q "budget of 0" <<<"$out" || { echo "expected zero-budget diagnostic" >&2; echo "$out" >&2; exit 1; }
 echo "smoke ok"
