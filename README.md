@@ -39,6 +39,11 @@ uses the tsconfig also needs `@types/node` (the tsconfig sets
 `types: ["node"]`). oxlint JS plugins are alpha, so each version bump is a
 deliberate change.
 
+Optional does not mean unconstrained. If the consumer already has a different
+version of any of these tools installed, for example an older `typescript`,
+npm fails with `ERESOLVE` even when the consumer doesn't use that tool's
+config. Every listed tool must match the exact pin.
+
 `@nkzw/oxlint-config` is a regular dependency pinned at exactly `4.1.0`, so
 the consumer doesn't list it. It is not an optional peer because Node 24's npm
 (11.19.1) follows its optional peer chain and fails to install any consumer
