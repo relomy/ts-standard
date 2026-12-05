@@ -64,4 +64,16 @@ if out="$("$bin/oxlint" --deny-warnings -c low-budget.json good.ts 2>&1)"; then
   exit 1
 fi
 grep -q "budget of 0" <<<"$out" || { echo "expected zero-budget diagnostic" >&2; echo "$out" >&2; exit 1; }
+echo "a Prettier-only consumer installs the packed package without the other tools"
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+tarball="$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$scratch")"
+printf '%s\n' '{ "name": "prettier-only", "private": true, "devDependencies": { "prettier": "3.10.0" } }' >"$scratch/package.json"
+(cd "$scratch" && npm install --ignore-scripts --no-audit --no-fund --save-dev "./$tarball")
+for tool in typescript oxlint oxlint-tsgolint @nkzw/oxlint-config; do
+  if [ -e "$scratch/node_modules/$tool" ]; then
+    echo "$tool was installed into a Prettier-only consumer" >&2
+    exit 1
+  fi
+done
 echo "smoke ok"

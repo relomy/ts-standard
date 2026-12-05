@@ -30,12 +30,14 @@ Upgrades are manual tag bumps.
 npm install --save-dev "github:relomy/ts-standard#<tag>"
 ```
 
-Use `npm ci --ignore-scripts`; the package needs no build. The tools are exact
-peer dependencies. List each in the consumer's own `devDependencies` at the
-same exact version: `typescript`, `oxlint`, `oxlint-tsgolint`, `prettier`,
-`@nkzw/oxlint-config`. A consumer also needs `@types/node` (the tsconfig sets
-`types: ["node"]`). oxlint JS plugins are alpha, so each version bump is a
-deliberate change.
+Use `npm ci --ignore-scripts`; the package needs no build. The tools are exact,
+optional peer dependencies: `typescript`, `oxlint`, `oxlint-tsgolint`,
+`prettier`, `@nkzw/oxlint-config`. List each tool you use in the consumer's own
+`devDependencies` at exactly this version; there is one tested toolchain. A
+tool you don't use can be left out, so a Prettier-only consumer needs only
+`prettier`. A consumer that uses the tsconfig also needs `@types/node` (the
+tsconfig sets `types: ["node"]`). oxlint JS plugins are alpha, so each version
+bump is a deliberate change.
 
 ## Use
 
@@ -143,5 +145,7 @@ guarantee that the exempted file stays as it was.
 
 `.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It checks
 that each config loads in a consumer-shaped directory, that a good sample
-passes, and that a deliberately bad sample fails lint. A tag is cut only after
-it is green.
+passes, and that a deliberately bad sample fails lint. It also packs the
+package and installs it into a consumer that lists only `prettier`, which must
+succeed without pulling in the other tools. A tag is cut only after it is
+green.
