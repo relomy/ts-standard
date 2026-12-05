@@ -68,12 +68,37 @@ echo "a Prettier-only consumer installs the packed package without the other too
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
 tarball="$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$scratch")"
-printf '%s\n' '{ "name": "prettier-only", "private": true, "devDependencies": { "prettier": "3.10.0" } }' >"$scratch/package.json"
-(cd "$scratch" && npm install --ignore-scripts --no-audit --no-fund --save-dev "./$tarball")
+mkdir "$scratch/prettier-only"
+printf '%s\n' '{ "name": "prettier-only", "private": true, "devDependencies": { "prettier": "3.10.0" } }' >"$scratch/prettier-only/package.json"
+(cd "$scratch/prettier-only" && npm install --ignore-scripts --no-audit --no-fund --save-dev "../$tarball")
 for tool in typescript oxlint oxlint-tsgolint; do
-  if [ -e "$scratch/node_modules/$tool" ]; then
+  if [ -e "$scratch/prettier-only/node_modules/$tool" ]; then
     echo "$tool was installed into a Prettier-only consumer" >&2
     exit 1
   fi
 done
+echo "an oxlint consumer that doesn't list @nkzw/oxlint-config gets its rules from a real install"
+full="$scratch/oxlint-consumer"
+mkdir "$full"
+cat >"$full/package.json" <<'JSON'
+{
+  "name": "oxlint-consumer",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "oxlint": "1.94.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "typescript": "7.0.2"
+  }
+}
+JSON
+cp "$consumer/.oxlintrc.json" "$consumer/tsconfig.json" "$full/"
+mkdir "$full/bad"
+cp "$consumer/bad/newly-enabled.ts" "$full/bad/"
+(cd "$full" && npm install --ignore-scripts --no-audit --no-fund --save-dev "../$tarball")
+if out="$(cd "$full" && ./node_modules/.bin/oxlint --deny-warnings bad/newly-enabled.ts 2>&1)"; then
+  echo "bad sample passed lint in the installed consumer" >&2
+  exit 1
+fi
+grep -q "no-reflect-get" <<<"$out" || { echo "expected nkzw no-reflect-get in output" >&2; echo "$out" >&2; exit 1; }
 echo "smoke ok"

@@ -47,7 +47,9 @@ config. Every listed tool must match the exact pin.
 `@nkzw/oxlint-config` is a regular dependency pinned at exactly `4.1.0`, so
 the consumer doesn't list it. It is not an optional peer because Node 24's npm
 (11.19.1) follows its optional peer chain and fails to install any consumer
-that doesn't list `oxlint`.
+that doesn't list `oxlint`. Not listing it relies on npm hoisting it to the
+consumer's top-level `node_modules`, where the base config resolves it. A pnpm
+consumer must list `@nkzw/oxlint-config` at exactly `4.1.0` itself.
 
 ## Use
 
@@ -157,8 +159,9 @@ guarantee that the exempted file stays as it was.
 that each config loads in a consumer-shaped directory, that a good sample
 passes, and that a deliberately bad sample fails lint. It also packs the
 package and installs it into a consumer that lists only `prettier`, which must
-succeed without pulling in the other tools. A tag is cut only after it is
-green.
+succeed without pulling in the other tools, and into an oxlint consumer that
+doesn't list `@nkzw/oxlint-config`, where an nkzw rule must still fire on a bad
+sample. A tag is cut only after it is green.
 
 Run smoke locally under CI's npm as well (`npx npm@11.19.1 ...`), because a
 newer local npm can hide a failure that CI hits.
