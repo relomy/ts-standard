@@ -4,6 +4,8 @@
 # after `npm ci --ignore-scripts`.
 set -euo pipefail
 
+echo "node $(node --version), npm $(npm --version)"
+
 echo "unit tests pass"
 node --test
 

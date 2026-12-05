@@ -163,5 +163,15 @@ succeed without pulling in the other tools, and into an oxlint consumer that
 doesn't list `@nkzw/oxlint-config`, where an nkzw rule must still fire on a bad
 sample. A tag is cut only after it is green.
 
-Run smoke locally under CI's npm as well (`npx npm@11.19.1 ...`), because a
-newer local npm can hide a failure that CI hits.
+Run smoke locally under both your npm and CI's npm, because a newer local npm
+can hide a failure that CI hits:
+
+```
+npm ci --ignore-scripts --no-audit --no-fund
+.github/smoke/run.sh
+.github/smoke/with-ci-npm.sh
+```
+
+`with-ci-npm.sh` puts npm 11.19.1 (the npm in CI's Node 24) first on `PATH`
+from a temporary prefix and runs `run.sh`. `run.sh` prints the node and npm
+versions it runs with.
