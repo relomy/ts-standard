@@ -71,19 +71,6 @@ A repo that needs a different value (for example `trailingComma: "es5"`) uses a
 `prettier.config.mjs` that spreads the base and overrides it. Delete any
 `.prettierrc`, which takes precedence over the `package.json` key.
 
-### Oxfmt
-
-Install `oxfmt@0.81.0` as a dev dependency to opt in. For CLI formatting,
-point Oxfmt at the shared file and keep the consumer's existing file globs:
-
-```sh
-oxfmt --check -c ./node_modules/ts-standard/oxfmt.json 'src/**/*.{ts,tsx}'
-```
-
-Use the same config and file scope for the write command and CI. The shared
-config sets an 80-column print width and disables import, Tailwind class, and
-package.json sorting. Prettier remains available for existing consumers.
-
 oxlint, by relative path (oxlint `extends` accepts only file paths):
 
 ```json
@@ -101,6 +88,19 @@ them in the consumer. Type-aware rules need `oxlint-tsgolint` and a
 the consumer doesn't list it.
 
 A consumer's own `rules` override the base.
+
+### Oxfmt
+
+Install `oxfmt@0.81.0` as a dev dependency to opt in. For CLI formatting,
+point Oxfmt at the shared file and keep the consumer's existing file globs:
+
+```sh
+oxfmt --check -c ./node_modules/ts-standard/oxfmt.json 'src/**/*.{ts,tsx}'
+```
+
+Use the same config and file scope for the write command and CI. The shared
+config sets an 80-column print width and disables import, Tailwind class, and
+package.json sorting. Prettier remains available for existing consumers.
 
 ## oxlint base
 
