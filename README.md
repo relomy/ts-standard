@@ -1,9 +1,9 @@
 # ts-standard
 
 Shared TypeScript configuration: a strict tsconfig base, an oxlint base, a
-prettier config and an opt-in Oxfmt config, plus two oxlint rules in
-`oxlint-plugin.js`. There is no build, bin, shared check or ratchet in this
-package.
+prettier config, an opt-in Oxfmt config and opt-in React and Vite oxlint
+presets, plus two oxlint rules in `oxlint-plugin.js`. There is no build, bin,
+shared check or ratchet in this package.
 
 All rights reserved. This repository is public so it can be installed without
 credentials, but it carries no license and grants no open-source rights.
@@ -213,7 +213,10 @@ format check). It also packs the
 package and installs it into a consumer that lists only `prettier`, which must
 succeed without pulling in the other tools, and into an oxlint consumer that
 doesn't list `@nkzw/oxlint-config`, where an nkzw rule must still fire on a bad
-sample. A tag is cut only after it is green.
+sample. The React and Vite presets are covered too: a good sample passes, a bad
+sample fails on rules-of-hooks, exhaustive-deps and only-export-components, and
+a warn-only exhaustive-deps sample passes without `--deny-warnings` and fails
+with it. A tag is cut only after it is green.
 
 Run smoke locally under both your npm and CI's npm, because a newer local npm
 can hide a failure that CI hits:
