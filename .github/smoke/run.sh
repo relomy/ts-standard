@@ -70,7 +70,7 @@ trap 'rm -rf "$scratch"' EXIT
 tarball="$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$scratch")"
 printf '%s\n' '{ "name": "prettier-only", "private": true, "devDependencies": { "prettier": "3.10.0" } }' >"$scratch/package.json"
 (cd "$scratch" && npm install --ignore-scripts --no-audit --no-fund --save-dev "./$tarball")
-for tool in typescript oxlint oxlint-tsgolint @nkzw/oxlint-config; do
+for tool in typescript oxlint oxlint-tsgolint; do
   if [ -e "$scratch/node_modules/$tool" ]; then
     echo "$tool was installed into a Prettier-only consumer" >&2
     exit 1

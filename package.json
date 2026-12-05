@@ -11,22 +11,22 @@
     "prettier.json",
     "README.md"
   ],
+  "dependencies": {
+    "@nkzw/oxlint-config": "4.1.0"
+  },
   "peerDependencies": {
-    "@nkzw/oxlint-config": "4.1.0",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
     "prettier": "3.10.0",
     "typescript": "7.0.2"
   },
   "peerDependenciesMeta": {
-    "@nkzw/oxlint-config": { "optional": true },
     "oxlint": { "optional": true },
     "oxlint-tsgolint": { "optional": true },
     "prettier": { "optional": true },
     "typescript": { "optional": true }
   },
   "devDependencies": {
-    "@nkzw/oxlint-config": "4.1.0",
     "@types/node": "24.19.2",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
