@@ -39,6 +39,17 @@ grep -q package.json <<<"$prettier_config"
 echo "Oxfmt config loads and the good sample is formatted"
 "$bin/oxfmt" --check -c node_modules/ts-standard/oxfmt.json good.ts
 
+# The bad sample is a 90-column line: formatted under Oxfmt's default
+# printWidth (100) but not under the shared 80. If the shared config loaded but
+# were ignored, the check below would pass and this step would fail.
+echo "the Oxfmt bad sample passes under defaults and fails under the shared config"
+"$bin/oxfmt" --check -c oxfmt-defaults.json bad/unformatted.ts
+if out="$("$bin/oxfmt" --check -c node_modules/ts-standard/oxfmt.json bad/unformatted.ts 2>&1)"; then
+  echo "unformatted sample passed the Oxfmt check" >&2
+  exit 1
+fi
+grep -q "Format issues found" <<<"$out" || { echo "expected an Oxfmt format issue" >&2; echo "$out" >&2; exit 1; }
+
 echo "the bad sample must fail lint"
 if out="$("$bin/oxlint" --deny-warnings bad/bad.ts 2>&1)"; then
   echo "bad sample passed lint" >&2

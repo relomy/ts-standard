@@ -172,7 +172,8 @@ guarantee that the exempted file stays as it was.
 
 `.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It checks
 that each config loads in a consumer-shaped directory, that a good sample
-passes, and that a deliberately bad sample fails lint. It also packs the
+passes, and that a deliberately bad sample fails lint (or, for Oxfmt, the
+format check). It also packs the
 package and installs it into a consumer that lists only `prettier`, which must
 succeed without pulling in the other tools, and into an oxlint consumer that
 doesn't list `@nkzw/oxlint-config`, where an nkzw rule must still fire on a bad
