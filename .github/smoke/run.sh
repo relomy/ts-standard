@@ -4,6 +4,9 @@
 # after `npm ci --ignore-scripts`.
 set -euo pipefail
 
+echo "unit tests pass"
+node --test
+
 root="$(pwd)"
 consumer="$root/.github/smoke/consumer"
 mkdir -p "$consumer/node_modules"

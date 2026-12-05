@@ -1,4 +1,4 @@
 {
   "setup": ["npm ci --ignore-scripts"],
-  "checks": ["node --test", ".github/smoke/run.sh"]
+  "checks": [".github/smoke/run.sh"]
 }
