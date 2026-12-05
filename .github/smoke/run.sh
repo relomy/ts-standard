@@ -4,6 +4,9 @@
 # after `npm ci --ignore-scripts`.
 set -euo pipefail
 
+echo "unit tests pass"
+node --test
+
 root="$(pwd)"
 consumer="$root/.github/smoke/consumer"
 mkdir -p "$consumer/node_modules"
@@ -49,4 +52,16 @@ fi
 for rule in no-chained-type-assertions no-object-parameters no-reflect-get; do
   grep -q "$rule" <<<"$out" || { echo "expected $rule in output" >&2; echo "$out" >&2; exit 1; }
 done
+echo "a file over the LLM-token budget must fail lint"
+if out="$("$bin/oxlint" --deny-warnings bad/over-budget.ts 2>&1)"; then
+  echo "over-budget sample passed lint" >&2
+  exit 1
+fi
+grep -q "max-llm-tokens" <<<"$out" || { echo "expected max-llm-tokens in output" >&2; echo "$out" >&2; exit 1; }
+echo "a consumer budget override must take effect"
+if out="$("$bin/oxlint" --deny-warnings -c low-budget.json good.ts 2>&1)"; then
+  echo "sample passed lint with a zero budget" >&2
+  exit 1
+fi
+grep -q "budget of 0" <<<"$out" || { echo "expected zero-budget diagnostic" >&2; echo "$out" >&2; exit 1; }
 echo "smoke ok"

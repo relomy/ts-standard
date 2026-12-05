@@ -1,9 +1,8 @@
 # ts-standard
 
 Shared TypeScript configuration: a strict tsconfig base, an oxlint base and a
-prettier config, plus one small option-free oxlint rule
-(`require-disable-reason.js`). There is no build, bin, shared check or ratchet
-in this package.
+prettier config, plus two oxlint rules in `oxlint-plugin.js`. There is no build,
+bin, shared check or ratchet in this package.
 
 All rights reserved. This repository is public so it can be installed without
 credentials, but it carries no license and grants no open-source rights.
@@ -17,7 +16,7 @@ The package is private and is never published to npm. (The unscoped
 - `tsconfig.json`: the strict options common to the consumer repos. No
   `include` or `files`; the consumer sets those.
 - `oxlintrc.json`: the oxlint base (rules below).
-- `require-disable-reason.js`: the oxlint JS plugin the base loads. It needs
+- `oxlint-plugin.js`: the oxlint JS plugin the base loads. It needs
   no consumer setup beyond extending the base.
 - `prettier.json`: prettier options pinned to current behavior, including
   `trailingComma: "all"`.
@@ -81,7 +80,11 @@ A consumer's own `rules` override the base.
   explicitly off in the base (enabling them is out of scope and adds many
   diagnostics). The five `typescript/no-unsafe-{argument,assignment,call,member-access,return}`
   are errors for `**/*.ts`.
-- `eslint/max-lines` is 300 (blank and comment lines count).
+- `ts-standard/max-llm-tokens` is an error with a budget of 5,000 estimated
+  LLM tokens. It estimates `ceil(L / 4)`, where `L` is the sum of each line's
+  JavaScript string length after trimming leading and trailing whitespace.
+  Newlines, blank lines, indentation and trailing spaces do not count;
+  comments do. The estimate does not depend on formatting or a tokenizer.
 - The nkzw `quality/*` anti-slop plugin is wired in. Six rules are errors and
   six are off, as listed below.
 
@@ -120,9 +123,11 @@ Off, with the reason:
 - Exemptions must not grow in ordinary development without justification and
   operator approval. This is a review rule with no mechanism behind it.
 - Repos with a ratchet keep it. Shared configuration never replaces a stricter
-  local mechanism. A ratchet that reads the local oxlint config directly (it
-  does not follow `extends`) must keep its rules, such as `eslint/max-lines`
-  and the five type-aware rules, literally in the local file.
+  local mechanism. Consumer tooling that reads the local oxlint config
+  directly (it does not follow `extends`) must repeat rules locally, including
+  `ts-standard/max-llm-tokens` and the five type-aware rules.
+- Tooling keyed on `eslint/max-lines` or `eslint(max-lines)`, such as a lint
+  ratchet, must be updated to use `ts-standard/max-llm-tokens`.
 - Every lint-disable comment needs a reason, for example
   `// oxlint-disable-next-line <rule> -- <reason>`. The
   `ts-standard/require-disable-reason` rule enforces this at error for
