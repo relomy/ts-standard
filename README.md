@@ -1,8 +1,9 @@
 # ts-standard
 
-Shared TypeScript configuration: a strict tsconfig base, an oxlint base and a
-prettier config, plus two oxlint rules in `oxlint-plugin.js`. There is no build,
-bin, shared check or ratchet in this package.
+Shared TypeScript configuration: a strict tsconfig base, an oxlint base, a
+prettier config and an opt-in Oxfmt config, plus two oxlint rules in
+`oxlint-plugin.js`. There is no build, bin, shared check or ratchet in this
+package.
 
 All rights reserved. This repository is public so it can be installed without
 credentials, but it carries no license and grants no open-source rights.
@@ -20,6 +21,7 @@ The package is private and is never published to npm. (The unscoped
   no consumer setup beyond extending the base.
 - `prettier.json`: prettier options pinned to current behavior, including
   `trailingComma: "all"`.
+- `oxfmt.json`: opt-in Oxfmt options that preserve the shared style settings.
 
 ## Install
 
@@ -32,12 +34,12 @@ npm install --save-dev "github:relomy/ts-standard#<tag>"
 
 Use `npm ci --ignore-scripts`; the package needs no build. The tools are exact,
 optional peer dependencies: `typescript`, `oxlint`, `oxlint-tsgolint`,
-`prettier`. List each tool you use in the consumer's own `devDependencies` at
-exactly this version; there is one tested toolchain. A tool you don't use can
-be left out, so a Prettier-only consumer needs only `prettier`. A consumer that
-uses the tsconfig also needs `@types/node` (the tsconfig sets
-`types: ["node"]`). oxlint JS plugins are alpha, so each version bump is a
-deliberate change.
+`prettier`, `oxfmt`. List each tool you use in the consumer's own
+`devDependencies` at exactly this version; there is one tested toolchain. A
+tool you don't use can be left out, so a Prettier-only consumer needs only
+`prettier`. A consumer that uses the tsconfig also needs `@types/node` (the
+tsconfig sets `types: ["node"]`). oxlint JS plugins are alpha, so each version
+bump is a deliberate change.
 
 Optional does not mean unconstrained. If the consumer already has a different
 version of any of these tools installed, for example an older `typescript`,
@@ -86,6 +88,19 @@ them in the consumer. Type-aware rules need `oxlint-tsgolint` and a
 the consumer doesn't list it.
 
 A consumer's own `rules` override the base.
+
+### Oxfmt
+
+Install `oxfmt@0.81.0` as a dev dependency to opt in. For CLI formatting,
+point Oxfmt at the shared file and keep the consumer's existing file globs:
+
+```sh
+oxfmt --check -c ./node_modules/ts-standard/oxfmt.json 'src/**/*.{ts,tsx}'
+```
+
+Use the same config and file scope for the write command and CI. The shared
+config sets an 80-column print width and disables import, Tailwind class, and
+package.json sorting. Prettier remains available for existing consumers.
 
 ## oxlint base
 
@@ -157,7 +172,8 @@ guarantee that the exempted file stays as it was.
 
 `.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It checks
 that each config loads in a consumer-shaped directory, that a good sample
-passes, and that a deliberately bad sample fails lint. It also packs the
+passes, and that a deliberately bad sample fails lint (or, for Oxfmt, the
+format check). It also packs the
 package and installs it into a consumer that lists only `prettier`, which must
 succeed without pulling in the other tools, and into an oxlint consumer that
 doesn't list `@nkzw/oxlint-config`, where an nkzw rule must still fire on a bad
