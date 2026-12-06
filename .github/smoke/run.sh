@@ -27,12 +27,34 @@ expect_fail() {
   fi
   while IFS= read -r rule; do
     [ -n "$rule" ] || continue
-    if ! grep -q -- "$rule" <<<"$out"; then
+    if ! grep -qF -- "$rule" <<<"$out"; then
       echo "$label: expected $rule in output" >&2
       echo "$out" >&2
       return 1
     fi
   done <<<"$rules"
+}
+
+# write_consumer <name> <package.json path> <tool…> writes a scratch consumer
+# package.json that pins each tool at the version in this repo's package.json
+# (peerDependencies, else devDependencies). A tool with no version is an error,
+# so a tool is never installed unpinned.
+write_consumer() {
+  node -e '
+    const fs = require("node:fs");
+    const os = require("node:os");
+    const [repoPackage, name, out, ...tools] = process.argv.slice(1);
+    const p = JSON.parse(fs.readFileSync(repoPackage, "utf8"));
+    const devDependencies = {};
+    for (const tool of tools) {
+      const version = p.peerDependencies?.[tool] ?? p.devDependencies?.[tool];
+      if (version === undefined) {
+        throw new Error(`no version for ${tool} in peerDependencies or devDependencies of ${repoPackage}`);
+      }
+      devDependencies[tool] = version;
+    }
+    fs.writeFileSync(out, JSON.stringify({ name, private: true, devDependencies }, null, 2) + os.EOL);
+  ' "$root/package.json" "$@"
 }
 
 root="$(pwd)"
@@ -98,7 +120,7 @@ scratch="$(mktemp -d "${TMPDIR:-/tmp}/ts-standard-smoke.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 tarball="$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$scratch")"
 mkdir "$scratch/prettier-only"
-node -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); fs.writeFileSync(process.argv[2], JSON.stringify({ name: "prettier-only", private: true, devDependencies: { prettier: p.peerDependencies.prettier } }, null, 2) + "\n")' "$root/package.json" "$scratch/prettier-only/package.json"
+write_consumer prettier-only "$scratch/prettier-only/package.json" prettier
 (cd "$scratch/prettier-only" && npm install --ignore-scripts --no-audit --no-fund --save-dev "../$tarball")
 for tool in typescript oxlint oxlint-tsgolint oxfmt; do
   if [ -e "$scratch/prettier-only/node_modules/$tool" ]; then
@@ -109,7 +131,7 @@ done
 echo "an oxlint consumer that doesn't list @nkzw/oxlint-config gets its rules from a real install"
 full="$scratch/oxlint-consumer"
 mkdir "$full"
-node -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); const names = ["@types/node", "oxlint", "oxlint-tsgolint", "typescript"]; const versions = Object.fromEntries(names.map((name) => [name, p.peerDependencies[name] ?? p.devDependencies[name]])); fs.writeFileSync(process.argv[2], JSON.stringify({ name: "oxlint-consumer", private: true, devDependencies: versions }, null, 2) + "\n")' "$root/package.json" "$full/package.json"
+write_consumer oxlint-consumer "$full/package.json" @types/node oxlint oxlint-tsgolint typescript
 cp "$consumer/.oxlintrc.json" "$consumer/tsconfig.json" "$full/"
 mkdir "$full/bad"
 cp "$consumer/bad/newly-enabled.ts" "$full/bad/"
