@@ -72,6 +72,23 @@ fi
 for rule in no-chained-type-assertions no-object-parameters no-reflect-get; do
   grep -q "$rule" <<<"$out" || { echo "expected $rule in output" >&2; echo "$out" >&2; exit 1; }
 done
+echo "React and Vite presets compose with the base"
+"$bin/oxlint" -c react.oxlintrc.json --deny-warnings react/good.tsx
+if out="$("$bin/oxlint" -c react.oxlintrc.json --deny-warnings react/bad.tsx 2>&1)"; then
+  echo "bad React sample passed lint" >&2
+  exit 1
+fi
+for rule in rules-of-hooks exhaustive-deps only-export-components; do
+  grep -q "$rule" <<<"$out" || { echo "expected $rule in output" >&2; echo "$out" >&2; exit 1; }
+done
+echo "exhaustive-deps is a warning: it passes without --deny-warnings and fails with it"
+out="$("$bin/oxlint" -c react.oxlintrc.json react/warn-only.tsx 2>&1)" || { echo "exhaustive-deps failed lint without --deny-warnings" >&2; echo "$out" >&2; exit 1; }
+grep -q "exhaustive-deps" <<<"$out" || { echo "expected exhaustive-deps in output" >&2; echo "$out" >&2; exit 1; }
+if out="$("$bin/oxlint" -c react.oxlintrc.json --deny-warnings react/warn-only.tsx 2>&1)"; then
+  echo "exhaustive-deps sample passed lint with --deny-warnings" >&2
+  exit 1
+fi
+grep -q "exhaustive-deps" <<<"$out" || { echo "expected exhaustive-deps in output" >&2; echo "$out" >&2; exit 1; }
 echo "a file over the LLM-token budget must fail lint"
 if out="$("$bin/oxlint" --deny-warnings bad/over-budget.ts 2>&1)"; then
   echo "over-budget sample passed lint" >&2

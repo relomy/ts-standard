@@ -3,10 +3,12 @@
   "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Shared TypeScript configuration: tsconfig, oxlint and prettier bases.",
+  "description": "Shared TypeScript configuration: tsconfig, oxlint, prettier and oxfmt bases, plus opt-in React and Vite oxlint presets.",
   "files": [
     "tsconfig.json",
     "oxlintrc.json",
+    "oxlintrc.react.json",
+    "oxlintrc.react-vite.json",
     "oxlint-plugin.js",
     "prettier.json",
     "oxfmt.json",

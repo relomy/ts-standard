@@ -1,9 +1,9 @@
 # ts-standard
 
 Shared TypeScript configuration: a strict tsconfig base, an oxlint base, a
-prettier config and an opt-in Oxfmt config, plus two oxlint rules in
-`oxlint-plugin.js`. There is no build, bin, shared check or ratchet in this
-package.
+prettier config, an opt-in Oxfmt config and opt-in React and Vite oxlint
+presets, plus two oxlint rules in `oxlint-plugin.js`. There is no build, bin,
+shared check or ratchet in this package.
 
 All rights reserved. This repository is public so it can be installed without
 credentials, but it carries no license and grants no open-source rights.
@@ -17,6 +17,9 @@ The package is private and is never published to npm. (The unscoped
 - `tsconfig.json`: the strict options common to the consumer repos. No
   `include` or `files`; the consumer sets those.
 - `oxlintrc.json`: the oxlint base (rules below).
+- `oxlintrc.react.json`: opt-in React rules, including Rules of Hooks and
+  Exhaustive Deps.
+- `oxlintrc.react-vite.json`: opt-in Fast Refresh checks for Vite.
 - `oxlint-plugin.js`: the oxlint JS plugin the base loads. It needs
   no consumer setup beyond extending the base.
 - `prettier.json`: prettier options pinned to current behavior, including
@@ -88,6 +91,39 @@ them in the consumer. Type-aware rules need `oxlint-tsgolint` and a
 the consumer doesn't list it.
 
 A consumer's own `rules` override the base.
+
+### React and Vite
+
+React consumers can add the React preset after the base in `extends` and add
+`"react"` to the consumer's `plugins` list. Vite consumers can also extend the
+Fast Refresh preset:
+
+```json
+{
+  "extends": [
+    "./node_modules/ts-standard/oxlintrc.json",
+    "./node_modules/ts-standard/oxlintrc.react.json",
+    "./node_modules/ts-standard/oxlintrc.react-vite.json"
+  ],
+  "plugins": ["eslint", "typescript", "import", "node", "oxc", "react"],
+  "env": { "builtin": true, "node": true, "browser": true }
+}
+```
+
+The React preset enables `react/rules-of-hooks` at error and
+`react/exhaustive-deps` at warning for JS, JSX, TS, and TSX. The base's
+correctness, suspicious, and perf categories also apply to the React rules, at
+error. There are two exceptions. `react/react-in-jsx-scope` is off because
+the automatic JSX runtime (React 17+) doesn't need React in scope.
+`react/exhaustive-effect-dependencies` is off because it duplicates
+`react/exhaustive-deps`, which is deliberately a warning. If CI uses
+`--deny-warnings`, Exhaustive Deps failures block it; without that flag they
+are reported but don't fail lint.
+
+The Vite preset enables `react/only-export-components` for JSX and TSX and
+allows constant exports. Keep framework-specific export exceptions in the
+consumer's overrides. When migrating from `eslint-plugin-react-hooks`, expect
+hits beyond the two Hooks checks, because the category rules apply as well.
 
 ### Oxfmt
 
@@ -177,7 +213,10 @@ format check). It also packs the
 package and installs it into a consumer that lists only `prettier`, which must
 succeed without pulling in the other tools, and into an oxlint consumer that
 doesn't list `@nkzw/oxlint-config`, where an nkzw rule must still fire on a bad
-sample. A tag is cut only after it is green.
+sample. The React and Vite presets are covered too: a good sample passes, a bad
+sample fails on rules-of-hooks, exhaustive-deps and only-export-components, and
+a warn-only exhaustive-deps sample passes without `--deny-warnings` and fails
+with it. A tag is cut only after it is green.
 
 Run smoke locally under both your npm and CI's npm, because a newer local npm
 can hide a failure that CI hits:
