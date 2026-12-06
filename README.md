@@ -149,7 +149,8 @@ package.json sorting. Prettier remains available for existing consumers.
   LLM tokens. It estimates `ceil(L / 4)`, where `L` is the sum of each line's
   JavaScript string length after trimming leading and trailing whitespace.
   Newlines, blank lines, indentation and trailing spaces do not count;
-  comments do. The estimate does not depend on formatting or a tokenizer.
+  comments and whitespace within a line do. The estimate does not depend on
+  formatting or a tokenizer.
 - The nkzw `quality/*` anti-slop plugin is wired in. Six rules are errors and
   six are off, as listed below.
 
