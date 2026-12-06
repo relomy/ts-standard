@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Run the smoke script under the pinned CI npm. In CI, first verify that Node
-# 24 still bundles that npm version so a Node update cannot silently go stale.
-# npm is installed into a temporary prefix that is removed afterwards; nothing
-# is installed globally. Run from the repo root after `npm ci --ignore-scripts`.
+# Run the smoke script under the pinned CI npm from ci-npm-version. In CI, fail
+# if Node 24's bundled npm differs from that pin, so a Node update cannot
+# silently make it stale; otherwise run run.sh with the bundled npm, which
+# already equals the pin. Locally, install the pinned npm into a temporary
+# prefix that is removed afterwards; nothing is installed globally. Run from the
+# repo root after `npm ci --ignore-scripts`.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -13,6 +15,7 @@ if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
     echo "CI Node bundled npm is $bundled_npm; expected $ci_npm from $script_dir/ci-npm-version" >&2
     exit 1
   fi
+  exec "$script_dir/run.sh"
 fi
 prefix="$(mktemp -d "${TMPDIR:-/tmp}/ts-standard-ci-npm.XXXXXX")"
 trap 'rm -rf "$prefix"' EXIT

@@ -208,7 +208,10 @@ guarantee that the exempted file stays as it was.
 
 ## Smoke CI
 
-`.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It checks
+`.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It runs
+`.github/smoke/with-ci-npm.sh`, which fails if Node 24's bundled npm differs
+from the pin in `.github/smoke/ci-npm-version` and otherwise runs
+`.github/smoke/run.sh`. Smoke checks
 that each config loads in a consumer-shaped directory, that a good sample
 passes, and that a deliberately bad sample fails lint (or, for Oxfmt, the
 format check). It also packs the
@@ -230,7 +233,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 .github/smoke/with-ci-npm.sh
 ```
 
-`with-ci-npm.sh` reads the npm pin from `.github/smoke/ci-npm-version`, checks
-that CI's Node 24 bundles that version, then puts it first on `PATH` from a
-temporary prefix and runs `run.sh`. `run.sh` prints the node and npm versions it
-runs with.
+Outside CI, `with-ci-npm.sh` installs the npm pinned in
+`.github/smoke/ci-npm-version` into a temporary prefix, puts it first on
+`PATH` and runs `run.sh`. `run.sh` prints the node and npm versions it runs
+with.
