@@ -14,4 +14,4 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: .github/smoke/run.sh
+      - run: .github/smoke/with-ci-npm.sh
