@@ -4,6 +4,8 @@
 # after `npm ci --ignore-scripts`.
 set -euo pipefail
 
+echo "node $(node --version), npm $(npm --version)"
+
 echo "unit tests pass"
 node --test
 
@@ -21,14 +23,18 @@ bin="$root/node_modules/.bin"
 
 echo "tsconfig loads and the good sample typechecks"
 "$bin/tsc" --noEmit -p tsconfig.json
-"$bin/tsc" --showConfig -p tsconfig.json | grep -q '"noUncheckedIndexedAccess": true'
+# Capture before grepping: under pipefail, `| grep -q` can exit 141 (SIGPIPE)
+# when grep quits before the writer finishes.
+showconfig="$("$bin/tsc" --showConfig -p tsconfig.json)"
+grep -q '"noUncheckedIndexedAccess": true' <<<"$showconfig"
 
 echo "oxlint base loads and the good sample passes"
 "$bin/oxlint" --deny-warnings good.ts
 
 echo "prettier config loads and the good sample is formatted"
 "$bin/prettier" --check good.ts
-"$bin/prettier" --find-config-path good.ts | grep -q package.json
+prettier_config="$("$bin/prettier" --find-config-path good.ts)"
+grep -q package.json <<<"$prettier_config"
 
 echo "the bad sample must fail lint"
 if out="$("$bin/oxlint" --deny-warnings bad/bad.ts 2>&1)"; then
@@ -64,4 +70,41 @@ if out="$("$bin/oxlint" --deny-warnings -c low-budget.json good.ts 2>&1)"; then
   exit 1
 fi
 grep -q "budget of 0" <<<"$out" || { echo "expected zero-budget diagnostic" >&2; echo "$out" >&2; exit 1; }
+echo "a Prettier-only consumer installs the packed package without the other tools"
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+tarball="$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$scratch")"
+mkdir "$scratch/prettier-only"
+printf '%s\n' '{ "name": "prettier-only", "private": true, "devDependencies": { "prettier": "3.10.0" } }' >"$scratch/prettier-only/package.json"
+(cd "$scratch/prettier-only" && npm install --ignore-scripts --no-audit --no-fund --save-dev "../$tarball")
+for tool in typescript oxlint oxlint-tsgolint; do
+  if [ -e "$scratch/prettier-only/node_modules/$tool" ]; then
+    echo "$tool was installed into a Prettier-only consumer" >&2
+    exit 1
+  fi
+done
+echo "an oxlint consumer that doesn't list @nkzw/oxlint-config gets its rules from a real install"
+full="$scratch/oxlint-consumer"
+mkdir "$full"
+cat >"$full/package.json" <<'JSON'
+{
+  "name": "oxlint-consumer",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "oxlint": "1.94.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "typescript": "7.0.2"
+  }
+}
+JSON
+cp "$consumer/.oxlintrc.json" "$consumer/tsconfig.json" "$full/"
+mkdir "$full/bad"
+cp "$consumer/bad/newly-enabled.ts" "$full/bad/"
+(cd "$full" && npm install --ignore-scripts --no-audit --no-fund --save-dev "../$tarball")
+if out="$(cd "$full" && ./node_modules/.bin/oxlint --deny-warnings bad/newly-enabled.ts 2>&1)"; then
+  echo "bad sample passed lint in the installed consumer" >&2
+  exit 1
+fi
+grep -q "no-reflect-get" <<<"$out" || { echo "expected nkzw no-reflect-get in output" >&2; echo "$out" >&2; exit 1; }
 echo "smoke ok"
