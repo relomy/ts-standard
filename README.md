@@ -149,9 +149,10 @@ package.json sorting. Prettier remains available for existing consumers.
 - `ts-standard/max-llm-tokens` is an error with a budget of 5,000 estimated
   LLM tokens. It estimates `ceil(L / 4)`, where `L` is the sum of each line's
   JavaScript string length after trimming leading and trailing whitespace.
-  Newlines, blank lines, indentation and trailing spaces do not count;
-  comments and whitespace within a line do. The estimate does not depend on
-  formatting or a tokenizer.
+  Lines split on every JavaScript line terminator: CRLF, CR, LF, U+2028 and
+  U+2029. Newlines, blank lines, indentation and trailing spaces do not count;
+  comments and whitespace within a line do. The estimate is largely
+  independent of formatting and does not depend on a tokenizer.
 - The nkzw `quality/*` anti-slop plugin is wired in. Six rules are errors and
   six are off, as listed below.
 
