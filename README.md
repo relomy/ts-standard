@@ -25,6 +25,7 @@ The package is private and is never published to npm. (The unscoped
 - `prettier.json`: prettier options pinned to current behavior, including
   `trailingComma: "all"`.
 - `oxfmt.json`: opt-in Oxfmt options that preserve the shared style settings.
+- `README.md`: install, use and adoption guidance for the shared configs.
 
 ## Install
 
@@ -51,8 +52,8 @@ config. Every listed tool must match the exact pin.
 
 `@nkzw/oxlint-config` is a regular dependency pinned at exactly `4.1.0`, so
 the consumer doesn't list it. It is not an optional peer because Node 24's npm
-(11.19.1) follows its optional peer chain and fails to install any consumer
-that doesn't list `oxlint`. Not listing it relies on npm hoisting it to the
+follows its optional peer chain and fails to install any consumer that doesn't
+list `oxlint`. Not listing it relies on npm hoisting it to the
 consumer's top-level `node_modules`, where the base config resolves it. A pnpm
 consumer must list `@nkzw/oxlint-config` at exactly `4.1.0` itself.
 
@@ -198,7 +199,7 @@ Off, with the reason:
   `// oxlint-disable-next-line <rule> -- <reason>`. The
   `ts-standard/require-disable-reason` rule enforces this at error for
   `oxlint-disable*` and `eslint-disable*` directives (no native oxlint rule
-  does, checked at oxlint 1.95.0). It takes no options.
+  does, checked at oxlint 1.94.0). It takes no options.
 
 ## Known limit
 
@@ -207,17 +208,21 @@ guarantee that the exempted file stays as it was.
 
 ## Smoke CI
 
-`.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It checks
+`.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It runs
+`.github/smoke/with-ci-npm.sh`, which fails if Node 24's bundled npm differs
+from the pin in `.github/smoke/ci-npm-version` and otherwise runs
+`.github/smoke/run.sh`. Smoke checks
 that each config loads in a consumer-shaped directory, that a good sample
 passes, and that a deliberately bad sample fails lint (or, for Oxfmt, the
 format check). It also packs the
 package and installs it into a consumer that lists only `prettier`, which must
 succeed without pulling in the other tools, and into an oxlint consumer that
 doesn't list `@nkzw/oxlint-config`, where an nkzw rule must still fire on a bad
-sample. The React and Vite presets are covered too: a good sample passes, a bad
-sample fails on rules-of-hooks, exhaustive-deps and only-export-components, and
-a warn-only exhaustive-deps sample passes without `--deny-warnings` and fails
-with it. A tag is cut only after it is green.
+sample. The React-only preset passes a good sample and one that violates only
+the Vite rule; the React and Vite presets also reject a bad sample on
+rules-of-hooks, exhaustive-deps and only-export-components. A warn-only
+exhaustive-deps sample passes without `--deny-warnings` and fails with it. A
+tag is cut only after it is green.
 
 Run smoke locally under both your npm and CI's npm, because a newer local npm
 can hide a failure that CI hits:
@@ -228,6 +233,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 .github/smoke/with-ci-npm.sh
 ```
 
-`with-ci-npm.sh` puts npm 11.19.1 (the npm in CI's Node 24) first on `PATH`
-from a temporary prefix and runs `run.sh`. `run.sh` prints the node and npm
-versions it runs with.
+Outside CI, `with-ci-npm.sh` installs the npm pinned in
+`.github/smoke/ci-npm-version` into a temporary prefix, puts it first on
+`PATH` and runs `run.sh`. `run.sh` prints the node and npm versions it runs
+with.
