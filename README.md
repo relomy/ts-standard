@@ -265,6 +265,32 @@ Off, with the reason:
 A grandfathered file can worsen unnoticed. An exemption list is not a
 guarantee that the exempted file stays as it was.
 
+## Dependency updates (Renovate)
+
+`default.json` is a shared Renovate preset. A consumer adds a `renovate.json`:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>relomy/ts-standard"]
+}
+```
+
+Only ts-standard and the tools it pins (`typescript`, `oxlint`,
+`oxlint-tsgolint`, `oxfmt`, `prettier`) are managed; every other dependency is
+disabled. They arrive in one grouped PR, and each tool is held to exactly the
+version in this package's `peerDependencies`. Renovate never automerges: merge
+a green PR yourself and fix a red one on Renovate's branch.
+
+Release rule: change the peer pins and `default.json` in the same commit, then
+tag that commit. `test/renovate-preset.test.js` fails if they differ.
+
+Caveat: without a `#tag`, Renovate reads the preset from the default branch, so
+a pin change on `main` reaches consumers before its tag exists. Keep `main`
+equal to the latest tag for pin changes. The docs also allow pinning the preset
+to a tag (`github>relomy/ts-standard#<tag>`), but then the preset's pins only
+move when that tag is bumped by hand.
+
 ## Smoke CI
 
 `.github/workflows/smoke.yml` runs on GitHub-hosted runners only. It runs
