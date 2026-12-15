@@ -2,8 +2,9 @@
 
 Shared TypeScript configuration: a strict tsconfig base, an oxlint base, a
 prettier config, an opt-in Oxfmt config and opt-in React and Vite oxlint
-presets, plus two oxlint rules in `oxlint-plugin.js`. There is no build, bin,
-shared check or ratchet in this package.
+presets, plus two oxlint rules in `oxlint-plugin.js` and a commit-subject
+check (`ts-standard-commit-subject`). There is no build or ratchet in this
+package.
 
 All rights reserved. This repository is public so it can be installed without
 credentials, but it carries no license and grants no open-source rights.
@@ -22,6 +23,7 @@ The package is private and is never published to npm. (The unscoped
 - `oxlintrc.react-vite.json`: opt-in Fast Refresh checks for Vite.
 - `oxlint-plugin.js`: the oxlint JS plugin the base loads. It needs
   no consumer setup beyond extending the base.
+- `commit-subject.js`: the `ts-standard-commit-subject` bin (plain Node ESM).
 - `prettier.json`: prettier options pinned to current behavior, including
   `trailingComma: "all"`.
 - `oxfmt.json`: opt-in Oxfmt options that preserve the shared style settings.
@@ -138,6 +140,34 @@ oxfmt --check -c ./node_modules/ts-standard/oxfmt.json 'src/**/*.{ts,tsx}'
 Use the same config and file scope for the write command and CI. The shared
 config sets an 80-column print width and disables import, Tailwind class, and
 package.json sorting. Prettier remains available for existing consumers.
+
+### Commit subjects
+
+One rule for commits and PR titles: `type(scope)?: lowercase imperative
+summary`, scope optional, no trailing period, optional ` (#N)` suffixes.
+Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`,
+`chore`. `Merge …`, `Revert …` and `fixup!`/`squash!`/`amend!` subjects pass.
+
+```sh
+ts-standard-commit-subject --file .git/COMMIT_EDITMSG   # first non-# line
+ts-standard-commit-subject "fix(cli): handle empty input"
+```
+
+Exit 0 passes, 1 rejects (reason on stderr), 2 is bad usage. Husky
+`.husky/commit-msg`:
+
+```sh
+npx --no-install ts-standard-commit-subject --file "$1"
+```
+
+CI PR-title check. Pass the title through `env`, never interpolate
+`${{ github.event.pull_request.title }}` into the script (shell injection):
+
+```yaml
+- env:
+    PR_TITLE: ${{ github.event.pull_request.title }}
+  run: npx --no-install ts-standard-commit-subject "$PR_TITLE"
+```
 
 ## oxlint base
 
