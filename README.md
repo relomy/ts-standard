@@ -169,6 +169,34 @@ CI PR-title check. Pass the title through `env`, never interpolate
   run: npx --no-install ts-standard-commit-subject "$PR_TITLE"
 ```
 
+## Recommended pre-commit (lint-staged)
+
+ts-standard does not ship a lint-staged preset; copy this shape and add
+repo-specific steps.
+
+```js
+// lint-staged.config.mjs
+// lint-staged runs different globs concurrently, so the typecheck sits after the
+// formatter in the same array. A function entry returns one command with no file
+// list: tsc runs once per commit (filenames make tsc ignore tsconfig.json).
+const oxfmt =
+  "oxfmt --no-error-on-unmatched-pattern -c ./node_modules/ts-standard/oxfmt.json";
+const typescript = /\.[cm]?tsx?$/;
+
+export default {
+  "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+    oxfmt,
+    (files) =>
+      files.some((file) => typescript.test(file))
+        ? "tsc --noEmit -p tsconfig.json"
+        : [],
+  ],
+  "!(*.{js,mjs,cjs,jsx,ts,mts,cts,tsx})": oxfmt,
+};
+```
+
+For the commit-msg hook, see [Commit subjects](#commit-subjects).
+
 ## oxlint base
 
 - `correctness`, `suspicious` and `perf` are all errors.
