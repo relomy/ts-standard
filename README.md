@@ -176,10 +176,22 @@ repo-specific steps.
 
 ```js
 // lint-staged.config.mjs
+// lint-staged runs different globs concurrently, so the typecheck sits after the
+// formatter in the same array. A function entry returns one command with no file
+// list: tsc runs once per commit (filenames make tsc ignore tsconfig.json).
+const oxfmt =
+  "oxfmt --no-error-on-unmatched-pattern -c ./node_modules/ts-standard/oxfmt.json";
+const typescript = /\.[cm]?tsx?$/;
+
 export default {
-  "*": "oxfmt --no-error-on-unmatched-pattern -c ./node_modules/ts-standard/oxfmt.json",
-  // A function entry ignores the staged file list; passing filenames to tsc makes it ignore tsconfig.json.
-  "*.{ts,tsx,mts,cts}": () => "tsc --noEmit -p tsconfig.json",
+  "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+    oxfmt,
+    (files) =>
+      files.some((file) => typescript.test(file))
+        ? "tsc --noEmit -p tsconfig.json"
+        : [],
+  ],
+  "!(*.{js,mjs,cjs,jsx,ts,mts,cts,tsx})": oxfmt,
 };
 ```
 
