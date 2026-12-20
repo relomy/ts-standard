@@ -63,6 +63,7 @@ mkdir -p "$consumer/node_modules"
 ln -sfn "$root" "$consumer/node_modules/ts-standard"
 ln -sfn "$root/node_modules/@nkzw" "$consumer/node_modules/@nkzw"
 ln -sfn "$root/node_modules/@types" "$consumer/node_modules/@types"
+ln -sfn "$root/node_modules/oxfmt" "$consumer/node_modules/oxfmt"
 ln -sfn "$root/node_modules/oxlint" "$consumer/node_modules/oxlint"
 ln -sfn "$root/node_modules/prettier" "$consumer/node_modules/prettier"
 ln -sfn "$root/node_modules/typescript" "$consumer/node_modules/typescript"
@@ -84,15 +85,15 @@ echo "prettier config loads and the good sample is formatted"
 prettier_config="$("$bin/prettier" --find-config-path good.ts)"
 grep -q package.json <<<"$prettier_config"
 
-echo "Oxfmt config loads and the good sample is formatted"
-"$bin/oxfmt" --check -c node_modules/ts-standard/oxfmt.json good.ts
+echo "the root oxfmt.config.ts loads and the good sample is formatted"
+"$bin/oxfmt" --check good.ts
 
 # The bad sample is a 90-column line: formatted under Oxfmt's default
-# printWidth (100) but not under the shared 80. If the shared config loaded but
-# were ignored, the check below would pass and this step would fail.
+# printWidth (100) but not under the shared 80. If the root config were not
+# picked up, the check below would pass and this step would fail.
 echo "the Oxfmt bad sample passes under defaults and fails under the shared config"
 "$bin/oxfmt" --check -c oxfmt-defaults.json bad/unformatted.ts
-expect_fail "unformatted sample" -- "$bin/oxfmt" --check -c node_modules/ts-standard/oxfmt.json bad/unformatted.ts
+expect_fail "unformatted sample" -- "$bin/oxfmt" --check bad/unformatted.ts
 
 echo "the bad sample must fail lint"
 expect_fail "bad sample" no-unsafe-member-access no-unsafe-assignment no-reflect-apply -- "$bin/oxlint" --deny-warnings bad/bad.ts
