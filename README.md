@@ -130,16 +130,30 @@ hits beyond the two Hooks checks, because the category rules apply as well.
 
 ### Oxfmt
 
-Install `oxfmt@0.81.0` as a dev dependency to opt in. For CLI formatting,
-point Oxfmt at the shared file and keep the consumer's existing file globs:
+Install `oxfmt@0.81.0` as a dev dependency to opt in. Load the
+shared file from a root `oxfmt.config.ts`. The consumer's `package.json` needs
+`"type": "module"`; without it Node warns and reparses the file on every run:
 
-```sh
-oxfmt --check -c ./node_modules/ts-standard/oxfmt.json 'src/**/*.{ts,tsx}'
+```ts
+import { defineConfig, type OxfmtConfig } from "oxfmt";
+import shared from "ts-standard/oxfmt.json" with { type: "json" };
+
+// The JSON import widens string literals, so assert the type.
+export default defineConfig(shared as OxfmtConfig);
 ```
 
-Use the same config and file scope for the write command and CI. The shared
-config sets an 80-column print width and disables import, Tailwind class, and
-package.json sorting. Prettier remains available for existing consumers.
+Plain `oxfmt` must give the same result as the repository's format script;
+without a root config it uses Oxfmt's defaults and reformats the repository.
+Keep the consumer's existing file globs:
+
+```sh
+oxfmt --check 'src/**/*.{ts,tsx}'
+```
+
+Use the same file scope for the write command and CI. `oxfmt.json` and `-c`
+keep working. The shared config sets an 80-column print width and disables
+import, Tailwind class, and package.json sorting. Prettier remains available
+for existing consumers.
 
 ### Commit subjects
 
@@ -179,8 +193,7 @@ repo-specific steps.
 // lint-staged runs different globs concurrently, so the typecheck sits after the
 // formatter in the same array. A function entry returns one command with no file
 // list: tsc runs once per commit (filenames make tsc ignore tsconfig.json).
-const oxfmt =
-  "oxfmt --no-error-on-unmatched-pattern -c ./node_modules/ts-standard/oxfmt.json";
+const oxfmt = "oxfmt --no-error-on-unmatched-pattern";
 const typescript = /\.[cm]?tsx?$/;
 
 export default {

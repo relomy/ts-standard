@@ -1,5 +1,6 @@
 {
   "name": "ts-standard-smoke-consumer",
   "private": true,
+  "type": "module",
   "prettier": "ts-standard/prettier.json"
 }
