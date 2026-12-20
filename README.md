@@ -134,10 +134,11 @@ Install `oxfmt@0.81.0` as a dev dependency to opt in. Load the
 shared file from a root `oxfmt.config.ts`:
 
 ```ts
-import { defineConfig } from "oxfmt";
+import { defineConfig, type OxfmtConfig } from "oxfmt";
 import shared from "ts-standard/oxfmt.json" with { type: "json" };
 
-export default defineConfig(shared);
+// The JSON import widens string literals, so assert the type.
+export default defineConfig(shared as OxfmtConfig);
 ```
 
 Plain `oxfmt` must give the same result as the npm script; without a root

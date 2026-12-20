@@ -1,4 +1,5 @@
-import { defineConfig } from "oxfmt";
+import { defineConfig, type OxfmtConfig } from "oxfmt";
 import shared from "ts-standard/oxfmt.json" with { type: "json" };
 
-export default defineConfig(shared);
+// The JSON import widens string literals, so assert the type.
+export default defineConfig(shared as OxfmtConfig);
