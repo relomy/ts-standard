@@ -86,7 +86,12 @@ prettier_config="$("$bin/prettier" --find-config-path good.ts)"
 grep -q package.json <<<"$prettier_config"
 
 echo "the root oxfmt.config.ts loads and the good sample is formatted"
-"$bin/oxfmt" --check good.ts
+oxfmt_out="$("$bin/oxfmt" --check good.ts 2>&1)"
+if grep -q MODULE_TYPELESS_PACKAGE_JSON <<<"$oxfmt_out"; then
+  echo "oxfmt.config.ts needs \"type\": \"module\" in the consumer package.json" >&2
+  echo "$oxfmt_out" >&2
+  exit 1
+fi
 
 # The bad sample is a 90-column line: formatted under Oxfmt's default
 # printWidth (100) but not under the shared 80. If the root config were not

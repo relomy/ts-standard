@@ -131,7 +131,8 @@ hits beyond the two Hooks checks, because the category rules apply as well.
 ### Oxfmt
 
 Install `oxfmt@0.81.0` as a dev dependency to opt in. Load the
-shared file from a root `oxfmt.config.ts`:
+shared file from a root `oxfmt.config.ts`. The consumer's `package.json` needs
+`"type": "module"`; without it Node warns and reparses the file on every run:
 
 ```ts
 import { defineConfig, type OxfmtConfig } from "oxfmt";
