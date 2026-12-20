@@ -142,18 +142,18 @@ import shared from "ts-standard/oxfmt.json" with { type: "json" };
 export default defineConfig(shared as OxfmtConfig);
 ```
 
-Plain `oxfmt` must give the same result as the npm script; without a root
-config it uses Oxfmt's defaults and reformats the repository. Keep the
-consumer's existing file globs:
+Plain `oxfmt` must give the same result as the repository's format script;
+without a root config it uses Oxfmt's defaults and reformats the repository.
+Keep the consumer's existing file globs:
 
 ```sh
 oxfmt --check 'src/**/*.{ts,tsx}'
 ```
 
-Use the same file scope for the write command and CI. `oxfmt.json` and
-`-c` keep working. The shared
-config sets an 80-column print width and disables import, Tailwind class, and
-package.json sorting. Prettier remains available for existing consumers.
+Use the same file scope for the write command and CI. `oxfmt.json` and `-c`
+keep working. The shared config sets an 80-column print width and disables
+import, Tailwind class, and package.json sorting. Prettier remains available
+for existing consumers.
 
 ### Commit subjects
 
