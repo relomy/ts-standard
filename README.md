@@ -213,10 +213,11 @@ For the commit-msg hook, see [Commit subjects](#commit-subjects).
 ## oxlint base
 
 - `correctness`, `suspicious` and `perf` are all errors.
-- Type-aware linting is on. Every type-aware rule outside the five below is
-  explicitly off in the base (enabling them is out of scope and adds many
-  diagnostics). The five `typescript/no-unsafe-{argument,assignment,call,member-access,return}`
-  are errors for `**/*.ts`.
+- Type-aware linting is on. Every type-aware rule outside the six below is
+  explicitly off in the base (enabling them adds many diagnostics). The five
+  `typescript/no-unsafe-{argument,assignment,call,member-access,return}` and
+  `typescript/no-unnecessary-type-assertion` (an `as` cast or `!` that changes
+  nothing) are errors for `**/*.ts`.
 - `ts-standard/max-llm-tokens` is an error with a budget of 5,000 estimated
   LLM tokens. It estimates `ceil(L / 4)`, where `L` is the sum of each line's
   JavaScript string length after trimming leading and trailing whitespace.
@@ -264,7 +265,7 @@ Off, with the reason:
 - Repos with a ratchet keep it. Shared configuration never replaces a stricter
   local mechanism. Consumer tooling that reads the local oxlint config
   directly (it does not follow `extends`) must repeat rules locally, including
-  `ts-standard/max-llm-tokens` and the five type-aware rules.
+  `ts-standard/max-llm-tokens` and the six type-aware rules.
 - Tooling keyed on `eslint/max-lines` or `eslint(max-lines)`, such as a lint
   ratchet, must be updated to use `ts-standard/max-llm-tokens`.
 - Every lint-disable comment needs a reason, for example
