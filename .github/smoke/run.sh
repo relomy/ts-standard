@@ -63,6 +63,7 @@ mkdir -p "$consumer/node_modules"
 ln -sfn "$root" "$consumer/node_modules/ts-standard"
 ln -sfn "$root/node_modules/@nkzw" "$consumer/node_modules/@nkzw"
 ln -sfn "$root/node_modules/@types" "$consumer/node_modules/@types"
+ln -sfn "$root/node_modules/oxfmt" "$consumer/node_modules/oxfmt"
 ln -sfn "$root/node_modules/oxlint" "$consumer/node_modules/oxlint"
 ln -sfn "$root/node_modules/prettier" "$consumer/node_modules/prettier"
 ln -sfn "$root/node_modules/typescript" "$consumer/node_modules/typescript"
@@ -84,18 +85,29 @@ echo "prettier config loads and the good sample is formatted"
 prettier_config="$("$bin/prettier" --find-config-path good.ts)"
 grep -q package.json <<<"$prettier_config"
 
-echo "Oxfmt config loads and the good sample is formatted"
-"$bin/oxfmt" --check -c node_modules/ts-standard/oxfmt.json good.ts
+echo "the root oxfmt.config.ts loads and the good sample is formatted"
+oxfmt_out="$("$bin/oxfmt" --check good.ts 2>&1)"
+if grep -q MODULE_TYPELESS_PACKAGE_JSON <<<"$oxfmt_out"; then
+  echo "oxfmt.config.ts needs \"type\": \"module\" in the consumer package.json" >&2
+  echo "$oxfmt_out" >&2
+  exit 1
+fi
 
 # The bad sample is a 90-column line: formatted under Oxfmt's default
-# printWidth (100) but not under the shared 80. If the shared config loaded but
-# were ignored, the check below would pass and this step would fail.
+# printWidth (100) but not under the shared 80. If the root config were not
+# picked up, the check below would pass and this step would fail.
 echo "the Oxfmt bad sample passes under defaults and fails under the shared config"
 "$bin/oxfmt" --check -c oxfmt-defaults.json bad/unformatted.ts
-expect_fail "unformatted sample" -- "$bin/oxfmt" --check -c node_modules/ts-standard/oxfmt.json bad/unformatted.ts
+expect_fail "unformatted sample" -- "$bin/oxfmt" --check bad/unformatted.ts
 
 echo "the bad sample must fail lint"
 expect_fail "bad sample" no-unsafe-member-access no-unsafe-assignment no-reflect-apply -- "$bin/oxlint" --deny-warnings bad/bad.ts
+echo "a needless type assertion must fail lint and a needed one must pass"
+expect_fail "needless assertion" no-unnecessary-type-assertion -- "$bin/oxlint" --deny-warnings bad/needless-assertion.ts
+expect_fail "needless non-null assertion" no-unnecessary-type-assertion -- "$bin/oxlint" --deny-warnings bad/needless-non-null.ts
+"$bin/oxlint" --deny-warnings needed-assertion.ts
+echo "the assertion rule is scoped to **/*.ts: a needless assertion in a .tsx file must pass"
+"$bin/oxlint" --deny-warnings needless-assertion-outside-ts.tsx
 echo "a disable directive without a reason must fail lint"
 expect_fail "reasonless directive" require-disable-reason -- "$bin/oxlint" --deny-warnings bad/reasonless.ts
 echo "the newly enabled anti-slop rules must fail lint"

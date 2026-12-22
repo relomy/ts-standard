@@ -1,0 +1,35 @@
+// Shared Renovate preset: extend with "github>relomy/ts-standard".
+// Scope: only ts-standard and the tools it pins are managed; every other
+// dependency is disabled. They move together in one grouped PR, and each tool
+// is held to the version in ts-standard's peerDependencies (a test keeps the
+// two in sync). No automerge: a human merges green PRs.
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Leave every other dependency alone",
+      "matchPackageNames": ["*"],
+      "enabled": false
+    },
+    {
+      "description": "ts-standard and its pinned tools move in one PR",
+      "matchPackageNames": [
+        "ts-standard",
+        "relomy/ts-standard",
+        "typescript",
+        "oxlint",
+        "oxlint-tsgolint",
+        "oxfmt",
+        "prettier"
+      ],
+      "enabled": true,
+      "groupName": "ts-standard toolchain",
+      "rangeStrategy": "pin"
+    },
+    { "matchPackageNames": ["typescript"], "allowedVersions": "7.0.2" },
+    { "matchPackageNames": ["oxlint"], "allowedVersions": "1.94.0" },
+    { "matchPackageNames": ["oxlint-tsgolint"], "allowedVersions": "7.0.2008" },
+    { "matchPackageNames": ["oxfmt"], "allowedVersions": "0.81.0" },
+    { "matchPackageNames": ["prettier"], "allowedVersions": "3.10.0" }
+  ]
+}

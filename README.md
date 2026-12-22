@@ -2,8 +2,9 @@
 
 Shared TypeScript configuration: a strict tsconfig base, an oxlint base, a
 prettier config, an opt-in Oxfmt config and opt-in React and Vite oxlint
-presets, plus two oxlint rules in `oxlint-plugin.js`. There is no build, bin,
-shared check or ratchet in this package.
+presets, plus two oxlint rules in `oxlint-plugin.js` and a commit-subject
+check (`ts-standard-commit-subject`). There is no build or ratchet in this
+package.
 
 All rights reserved. This repository is public so it can be installed without
 credentials, but it carries no license and grants no open-source rights.
@@ -22,6 +23,7 @@ The package is private and is never published to npm. (The unscoped
 - `oxlintrc.react-vite.json`: opt-in Fast Refresh checks for Vite.
 - `oxlint-plugin.js`: the oxlint JS plugin the base loads. It needs
   no consumer setup beyond extending the base.
+- `commit-subject.js`: the `ts-standard-commit-subject` bin (plain Node ESM).
 - `prettier.json`: prettier options pinned to current behavior, including
   `trailingComma: "all"`.
 - `oxfmt.json`: opt-in Oxfmt options that preserve the shared style settings.
@@ -128,24 +130,94 @@ hits beyond the two Hooks checks, because the category rules apply as well.
 
 ### Oxfmt
 
-Install `oxfmt@0.81.0` as a dev dependency to opt in. For CLI formatting,
-point Oxfmt at the shared file and keep the consumer's existing file globs:
+Install `oxfmt@0.81.0` as a dev dependency to opt in. Load the
+shared file from a root `oxfmt.config.ts`. The consumer's `package.json` needs
+`"type": "module"`; without it Node warns and reparses the file on every run:
 
-```sh
-oxfmt --check -c ./node_modules/ts-standard/oxfmt.json 'src/**/*.{ts,tsx}'
+```ts
+import { defineConfig, type OxfmtConfig } from "oxfmt";
+import shared from "ts-standard/oxfmt.json" with { type: "json" };
+
+// The JSON import widens string literals, so assert the type.
+export default defineConfig(shared as OxfmtConfig);
 ```
 
-Use the same config and file scope for the write command and CI. The shared
-config sets an 80-column print width and disables import, Tailwind class, and
-package.json sorting. Prettier remains available for existing consumers.
+Plain `oxfmt` must give the same result as the repository's format script;
+without a root config it uses Oxfmt's defaults and reformats the repository.
+Keep the consumer's existing file globs:
+
+```sh
+oxfmt --check 'src/**/*.{ts,tsx}'
+```
+
+Use the same file scope for the write command and CI. `oxfmt.json` and `-c`
+keep working. The shared config sets an 80-column print width and disables
+import, Tailwind class, and package.json sorting. Prettier remains available
+for existing consumers.
+
+### Commit subjects
+
+One rule for commits and PR titles: `type(scope)?: lowercase imperative
+summary`, scope optional, no trailing period, optional ` (#N)` suffixes.
+Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`,
+`chore`. `Merge …`, `Revert …` and `fixup!`/`squash!`/`amend!` subjects pass.
+
+```sh
+ts-standard-commit-subject --file .git/COMMIT_EDITMSG   # first non-# line
+ts-standard-commit-subject "fix(cli): handle empty input"
+```
+
+Exit 0 passes, 1 rejects (reason on stderr), 2 is bad usage. Husky
+`.husky/commit-msg`:
+
+```sh
+npx --no-install ts-standard-commit-subject --file "$1"
+```
+
+CI PR-title check. Pass the title through `env`, never interpolate
+`${{ github.event.pull_request.title }}` into the script (shell injection):
+
+```yaml
+- env:
+    PR_TITLE: ${{ github.event.pull_request.title }}
+  run: npx --no-install ts-standard-commit-subject "$PR_TITLE"
+```
+
+## Recommended pre-commit (lint-staged)
+
+ts-standard does not ship a lint-staged preset; copy this shape and add
+repo-specific steps.
+
+```js
+// lint-staged.config.mjs
+// lint-staged runs different globs concurrently, so the typecheck sits after the
+// formatter in the same array. A function entry returns one command with no file
+// list: tsc runs once per commit (filenames make tsc ignore tsconfig.json).
+const oxfmt = "oxfmt --no-error-on-unmatched-pattern";
+const typescript = /\.[cm]?tsx?$/;
+
+export default {
+  "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+    oxfmt,
+    (files) =>
+      files.some((file) => typescript.test(file))
+        ? "tsc --noEmit -p tsconfig.json"
+        : [],
+  ],
+  "!(*.{js,mjs,cjs,jsx,ts,mts,cts,tsx})": oxfmt,
+};
+```
+
+For the commit-msg hook, see [Commit subjects](#commit-subjects).
 
 ## oxlint base
 
 - `correctness`, `suspicious` and `perf` are all errors.
-- Type-aware linting is on. Every type-aware rule outside the five below is
-  explicitly off in the base (enabling them is out of scope and adds many
-  diagnostics). The five `typescript/no-unsafe-{argument,assignment,call,member-access,return}`
-  are errors for `**/*.ts`.
+- Type-aware linting is on. Every type-aware rule outside the six below is
+  explicitly off in the base (enabling them adds many diagnostics). The five
+  `typescript/no-unsafe-{argument,assignment,call,member-access,return}` and
+  `typescript/no-unnecessary-type-assertion` (an `as` cast or `!` that changes
+  nothing) are errors for `**/*.ts`.
 - `ts-standard/max-llm-tokens` is an error with a budget of 5,000 estimated
   LLM tokens. It estimates `ceil(L / 4)`, where `L` is the sum of each line's
   JavaScript string length after trimming leading and trailing whitespace.
@@ -193,7 +265,7 @@ Off, with the reason:
 - Repos with a ratchet keep it. Shared configuration never replaces a stricter
   local mechanism. Consumer tooling that reads the local oxlint config
   directly (it does not follow `extends`) must repeat rules locally, including
-  `ts-standard/max-llm-tokens` and the five type-aware rules.
+  `ts-standard/max-llm-tokens` and the six type-aware rules.
 - Tooling keyed on `eslint/max-lines` or `eslint(max-lines)`, such as a lint
   ratchet, must be updated to use `ts-standard/max-llm-tokens`.
 - Every lint-disable comment needs a reason, for example
@@ -206,6 +278,32 @@ Off, with the reason:
 
 A grandfathered file can worsen unnoticed. An exemption list is not a
 guarantee that the exempted file stays as it was.
+
+## Dependency updates (Renovate)
+
+`default.json` is a shared Renovate preset. A consumer adds a `renovate.json`:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>relomy/ts-standard"]
+}
+```
+
+Only ts-standard and the tools it pins (`typescript`, `oxlint`,
+`oxlint-tsgolint`, `oxfmt`, `prettier`) are managed; every other dependency is
+disabled. They arrive in one grouped PR, and each tool is held to exactly the
+version in this package's `peerDependencies`. Renovate never automerges: merge
+a green PR yourself and fix a red one on Renovate's branch.
+
+Release rule: change the peer pins and `default.json` in the same commit, then
+tag that commit. `test/renovate-preset.test.js` fails if they differ.
+
+Caveat: without a `#tag`, Renovate reads the preset from the default branch, so
+a pin change on `main` reaches consumers before its tag exists. Keep `main`
+equal to the latest tag for pin changes. The docs also allow pinning the preset
+to a tag (`github>relomy/ts-standard#<tag>`), but then the preset's pins only
+move when that tag is bumped by hand.
 
 ## Smoke CI
 

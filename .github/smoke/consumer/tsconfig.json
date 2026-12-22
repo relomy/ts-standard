@@ -1,4 +1,4 @@
 {
   "extends": "ts-standard/tsconfig.json",
-  "include": ["good.ts", "bad/**/*.ts"]
+  "include": ["good.ts", "oxfmt.config.ts", "bad/**/*.ts"]
 }

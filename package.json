@@ -1,8 +1,11 @@
 {
   "name": "ts-standard",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "ts-standard-commit-subject": "commit-subject.js"
+  },
   "description": "Shared TypeScript configuration: tsconfig, oxlint, prettier and oxfmt bases, plus opt-in React and Vite oxlint presets.",
   "files": [
     "tsconfig.json",
@@ -10,6 +13,7 @@
     "oxlintrc.react.json",
     "oxlintrc.react-vite.json",
     "oxlint-plugin.js",
+    "commit-subject.js",
     "prettier.json",
     "oxfmt.json",
     "README.md"
