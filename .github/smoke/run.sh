@@ -104,6 +104,7 @@ echo "the bad sample must fail lint"
 expect_fail "bad sample" no-unsafe-member-access no-unsafe-assignment no-reflect-apply -- "$bin/oxlint" --deny-warnings bad/bad.ts
 echo "a needless type assertion must fail lint and a needed one must pass"
 expect_fail "needless assertion" no-unnecessary-type-assertion -- "$bin/oxlint" --deny-warnings bad/needless-assertion.ts
+expect_fail "needless non-null assertion" no-unnecessary-type-assertion -- "$bin/oxlint" --deny-warnings bad/needless-non-null.ts
 "$bin/oxlint" --deny-warnings needed-assertion.ts
 echo "the assertion rule is scoped to **/*.ts: a needless assertion in a .tsx file must pass"
 "$bin/oxlint" --deny-warnings needless-assertion-outside-ts.tsx
