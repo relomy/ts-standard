@@ -113,6 +113,8 @@ expect_fail "reasonless directive" require-disable-reason -- "$bin/oxlint" --den
 echo "the newly enabled anti-slop rules must fail lint"
 expect_fail "newly enabled sample" no-chained-type-assertions no-object-parameters no-reflect-get -- "$bin/oxlint" --deny-warnings bad/newly-enabled.ts
 echo "a production function over each size limit must fail lint, and the same functions in test files must pass"
+echo "a function of exactly 200 lines passes and one of 201 lines fails, so the limit is pinned"
+"$bin/oxlint" --deny-warnings at-limit/long-function.ts
 expect_fail "long function" max-lines-per-function -- "$bin/oxlint" --deny-warnings bad/long-function.ts
 expect_fail "complex function" complexity -- "$bin/oxlint" --deny-warnings bad/complex-function.ts
 "$bin/oxlint" --deny-warnings size-ok/long-function.test.ts size-ok/complex-function.test.ts size-ok/tests/long-function.ts size-ok/tests/complex-function.ts

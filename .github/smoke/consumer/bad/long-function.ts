@@ -197,8 +197,5 @@ export function long(): number {
   total += 194;
   total += 195;
   total += 196;
-  total += 197;
-  total += 198;
-  total += 199;
   return total;
 }
