@@ -112,6 +112,10 @@ echo "a disable directive without a reason must fail lint"
 expect_fail "reasonless directive" require-disable-reason -- "$bin/oxlint" --deny-warnings bad/reasonless.ts
 echo "the newly enabled anti-slop rules must fail lint"
 expect_fail "newly enabled sample" no-chained-type-assertions no-object-parameters no-reflect-get -- "$bin/oxlint" --deny-warnings bad/newly-enabled.ts
+echo "a production function over each size limit must fail lint, and the same functions in test files must pass"
+expect_fail "long function" max-lines-per-function -- "$bin/oxlint" --deny-warnings bad/long-function.ts
+expect_fail "complex function" complexity -- "$bin/oxlint" --deny-warnings bad/complex-function.ts
+"$bin/oxlint" --deny-warnings size-ok/long-function.test.ts size-ok/complex-function.test.ts size-ok/tests/long-function.ts size-ok/tests/complex-function.ts
 echo "the React-only preset loads without Vite rules"
 "$bin/oxlint" -c react-only.oxlintrc.json --deny-warnings react/good.tsx
 "$bin/oxlint" -c react-only.oxlintrc.json --deny-warnings react/only-export-bad.tsx
