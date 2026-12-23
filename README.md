@@ -300,7 +300,9 @@ own oxlint config. Repeat the options, because an override replaces them:
 - Repos with a ratchet keep it. Shared configuration never replaces a stricter
   local mechanism. Consumer tooling that reads the local oxlint config
   directly (it does not follow `extends`) must repeat rules locally, including
-  `ts-standard/max-llm-tokens` and the six type-aware rules.
+  `ts-standard/max-llm-tokens`, the six type-aware rules, the two size rules
+  (`eslint/max-lines-per-function` and `eslint/complexity`) and the override
+  that turns the size rules off for test code.
 - Tooling keyed on `eslint/max-lines` or `eslint(max-lines)`, such as a lint
   ratchet, must be updated to use `ts-standard/max-llm-tokens`.
 - Every lint-disable comment needs a reason, for example
