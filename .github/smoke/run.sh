@@ -118,6 +118,22 @@ echo "a function of exactly 200 lines passes and one of 201 lines fails, so the 
 expect_fail "long function" max-lines-per-function -- "$bin/oxlint" --deny-warnings bad/long-function.ts
 expect_fail "complex function" complexity -- "$bin/oxlint" --deny-warnings bad/complex-function.ts
 "$bin/oxlint" --deny-warnings size-ok/long-function.test.ts size-ok/complex-function.test.ts size-ok/tests/long-function.ts size-ok/tests/complex-function.ts
+echo "every test-code glob must switch both size rules off"
+exempt="$consumer/size-exempt"
+trap 'rm -rf "$exempt"' EXIT
+rm -rf "$exempt"
+mkdir -p "$exempt"
+for sample in long-function complex-function; do
+  for name in spec fixture fixtures fake fakes harness; do
+    cp "bad/$sample.ts" "$exempt/$sample.$name.ts"
+  done
+  for dir in test tests __tests__ testing test-support e2e fixtures; do
+    mkdir -p "$exempt/$dir/nested"
+    cp "bad/$sample.ts" "$exempt/$dir/nested/$sample.ts"
+  done
+done
+"$bin/oxlint" --deny-warnings size-exempt
+rm -rf "$exempt"
 echo "the React-only preset loads without Vite rules"
 "$bin/oxlint" -c react-only.oxlintrc.json --deny-warnings react/good.tsx
 "$bin/oxlint" -c react-only.oxlintrc.json --deny-warnings react/only-export-bad.tsx
@@ -135,7 +151,7 @@ echo "a consumer budget override must take effect"
 expect_fail "zero-budget override" "budget of 0" -- "$bin/oxlint" --deny-warnings -c low-budget.json good.ts
 echo "a Prettier-only consumer installs the packed package without the other tools"
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/ts-standard-smoke.XXXXXX")"
-trap 'rm -rf "$scratch"' EXIT
+trap 'rm -rf "$scratch" "$exempt"' EXIT
 tarball="$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$scratch")"
 mkdir "$scratch/prettier-only"
 write_consumer prettier-only "$scratch/prettier-only/package.json" prettier
