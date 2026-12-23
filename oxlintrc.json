@@ -31,6 +31,15 @@
         "max": 5000
       }
     ],
+    "eslint/max-lines-per-function": [
+      "error",
+      {
+        "max": 200,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "eslint/complexity": ["error", { "max": 40 }],
     "eslint/no-undef": "error",
     "eslint/no-fallthrough": "error",
     "eslint/no-throw-literal": "error",
@@ -97,6 +106,17 @@
     "quality/no-widen-then-assert": "error"
   },
   "overrides": [
+    {
+      "files": [
+        "**/*.{test,spec}.*",
+        "**/{test,tests,__tests__,testing,test-support,e2e,fixtures}/**",
+        "**/*{fixture,fixtures,fake,fakes,harness}.*"
+      ],
+      "rules": {
+        "eslint/max-lines-per-function": "off",
+        "eslint/complexity": "off"
+      }
+    },
     {
       "files": ["**/*.ts"],
       "rules": {

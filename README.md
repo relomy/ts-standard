@@ -225,6 +225,18 @@ For the commit-msg hook, see [Commit subjects](#commit-subjects).
   U+2029. Newlines, blank lines, indentation and trailing spaces do not count;
   comments and whitespace within a line do. The estimate is largely
   independent of formatting and does not depend on a tokenizer.
+- `eslint/max-lines-per-function` is an error at 200 lines per function,
+  skipping blank lines and comments. It is loose and counts one function, not
+  the file (unlike the removed whole-file line limit, which depended on
+  formatting).
+- `eslint/complexity` is an error at a cyclomatic complexity of 40. The two
+  rules find different functions: the line limit catches long functions with
+  few branches, and complexity catches shorter ones with many. Both limits are
+  a starting point to be lowered in later releases.
+- Both size rules are off for test code: `**/*.{test,spec}.*`,
+  `**/{test,tests,__tests__,testing,test-support,e2e,fixtures}/**` and
+  `**/*{fixture,fixtures,fake,fakes,harness}.*`. Limits for test code are not
+  set.
 - The nkzw `quality/*` anti-slop plugin is wired in. Six rules are errors and
   six are off, as listed below.
 
@@ -255,6 +267,29 @@ Off, with the reason:
 - `quality/no-unknown-type-aliases`: aliasing `unknown` to name a boundary
   type is acceptable. (It was an error in v0.1.0.)
 
+### Raising a size limit for one file
+
+A consumer sets a higher limit for one file with an `overrides` entry in its
+own oxlint config. Repeat the options, because an override replaces them:
+
+```json
+{
+  "extends": ["./node_modules/ts-standard/oxlintrc.json"],
+  "overrides": [
+    {
+      "files": ["src/generated/parser.ts"],
+      "rules": {
+        "eslint/max-lines-per-function": [
+          "error",
+          { "max": 400, "skipBlankLines": true, "skipComments": true }
+        ],
+        "eslint/complexity": ["error", { "max": 60 }]
+      }
+    }
+  ]
+}
+```
+
 ## Adoption guidance
 
 - Fix straightforward violations. Grandfather only larger backlogs.
@@ -265,7 +300,9 @@ Off, with the reason:
 - Repos with a ratchet keep it. Shared configuration never replaces a stricter
   local mechanism. Consumer tooling that reads the local oxlint config
   directly (it does not follow `extends`) must repeat rules locally, including
-  `ts-standard/max-llm-tokens` and the six type-aware rules.
+  `ts-standard/max-llm-tokens`, the six type-aware rules, the two size rules
+  (`eslint/max-lines-per-function` and `eslint/complexity`) and the override
+  that turns the size rules off for test code.
 - Tooling keyed on `eslint/max-lines` or `eslint(max-lines)`, such as a lint
   ratchet, must be updated to use `ts-standard/max-llm-tokens`.
 - Every lint-disable comment needs a reason, for example
