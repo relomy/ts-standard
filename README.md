@@ -101,7 +101,8 @@ them in the consumer. Type-aware rules need `oxlint-tsgolint` and a
 the consumer doesn't list it.
 
 A consumer's own top-level `rules` override the base's top-level `rules`, but
-not the rules the base or a preset sets in `overrides`. See
+not the rules the base or a preset sets in `overrides`, on the files those
+entries cover. See
 [Changing a rule the shared config sets in `overrides`](#changing-a-rule-the-shared-config-sets-in-overrides).
 
 ### React and Vite
@@ -330,11 +331,17 @@ replaces the options. It must repeat the `node:test` allowance:
 
 `"error"` with no options in such an entry also drops the allowance.
 
+The entry above covers `.ts` and `.tsx` only. The shared config leaves the rule
+off for other files (`.js`, `.mjs`, `.mts` and so on). A repo that lints them
+and wants the rule there sets it in top-level `rules`, with the allowance in
+that setting too.
+
 ### Changing a rule the shared config sets in `overrides`
 
 In oxlint, an `overrides` entry beats top-level `rules`, including a consumer's
 top-level rules over the shared entry. A top-level setting for one of these
-rules, even `"off"`, is silently ignored on the files listed:
+rules, even `"off"`, is silently ignored on the files listed, and still applies
+to every other file:
 
 | Rules | Files |
 | --- | --- |
@@ -344,7 +351,11 @@ rules, even `"off"`, is silently ignored on the files listed:
 | `react/rules-of-hooks`, `react/exhaustive-deps` (React preset) | JS and TS |
 | `react/only-export-components` (Vite preset) | `**/*.{jsx,tsx}` |
 
-Set them in the consumer's own `overrides`.
+To change one on the files listed, set it in the consumer's own `overrides`. Do
+not delete a top-level setting while lint covers files outside that list: for
+those files it may be the only thing that turns the rule on. For example, a
+top-level `typescript/no-floating-promises` entry is what checks `.mjs` and
+`.mts` scripts.
 
 ### Exempting test files
 

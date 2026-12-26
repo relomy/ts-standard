@@ -33,19 +33,24 @@ upgrade against the tag in `package.json` and the commit in the lockfile.
   `typescript/no-unsafe-assignment`, `typescript/no-unsafe-call`,
   `typescript/no-unsafe-member-access`, `typescript/no-unsafe-return`. Such a
   setting, even `"off"`, is now silently ignored on `.ts` and `.tsx` files,
-  because the shared `overrides` entry beats it. Nothing warns about this.
-  Delete it, or, if it says something the shared config does not, move it into
-  the repo's own `overrides` entry for `**/*.{ts,tsx}`.
+  because the shared `overrides` entry beats it. Nothing warns about this. It
+  still applies to every other file (`.js`, `.jsx`, `.mjs`, `.cjs`, `.mts`,
+  `.cts`), where the shared config leaves these rules off. Delete it only if
+  lint covers no such file in the repo; otherwise keep it, or those files stop
+  being checked. If `.ts` and `.tsx` files need options that differ from the
+  shared ones, also add them in the repo's own `overrides` entry for
+  `**/*.{ts,tsx}`.
 - Setting a rule again replaces its options. A local
   `typescript/no-floating-promises` entry must repeat the `node:test`
   allowance; `"error"` with no options drops it. The block to copy is under
   [`node:test` calls](https://github.com/relomy/ts-standard/blob/v0.9.0/README.md#nodetest-calls).
 - software_factory: its top-level `no-floating-promises` setting with the
-  `SeatbeltTest` allowance is one of these, and its test wrappers fail until it
-  moves. Move it into an `overrides` entry for `**/*.{ts,tsx}`, keep
-  `{ "from": "file", "name": "SeatbeltTest" }` beside the `node:test`
-  allowance, and delete the top-level `no-misused-promises` and
-  `await-thenable` entries. Keep the `no-unsafe-*` entries for `**/*.ts`: its
+  `SeatbeltTest` allowance is one of these, and its test wrappers fail in `.ts`
+  files until the options are also in an `overrides` entry. Add one for
+  `**/*.{ts,tsx}` with `{ "from": "file", "name": "SeatbeltTest" }` beside the
+  `node:test` allowance. Keep the top-level `no-floating-promises`,
+  `no-misused-promises` and `await-thenable` entries: lint also covers its
+  `.mjs` and `.mts` files. Keep the `no-unsafe-*` entries for `**/*.ts`: its
   ratchet reads the local config.
 - dk_dashboard: the five `typescript/no-unsafe-*` entries in the local
   `**/*.tsx` override (added for dk_dashboard#306) can be deleted. Keep
@@ -68,7 +73,7 @@ consumer's `main` on 2026-12-26, with its local config as it was:
 | Consumer | Promise rules: production / tests | `no-unsafe-*` in `.tsx`: production / tests |
 | --- | --- | --- |
 | A private consumer | 0 / 0 | no `.tsx` files |
-| software_factory | 0 / 53, and 0 once the block above moves | no `.tsx` files |
+| software_factory | 0 / 53, and 0 once the override above is added | no `.tsx` files |
 | dk_dashboard | 10 / 1 | 0 / 0 (379 in tests are exempted locally) |
 | FantasyFootballTracker (`web/`) | 0 / 0 | 0 / 20 |
 
