@@ -8,7 +8,7 @@ skip versions, follow every entry after the one you are on, oldest first.
 
 A forgotten `await` now fails lint, and React files are checked for unsafe
 types ([issue](https://github.com/relomy/ts-standard/issues/35),
-[PR](PRURL)). Both are errors in the oxlint base:
+[PR](https://github.com/relomy/ts-standard/pull/37)). Both are errors in the oxlint base:
 
 - `typescript/no-floating-promises`, `typescript/no-misused-promises` and
   `typescript/await-thenable` for `**/*.{ts,tsx}`. Calls to `test`, `it`,
