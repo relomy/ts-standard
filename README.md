@@ -29,6 +29,13 @@ The package is private and is never published to npm. (The unscoped
 - `oxfmt.json`: opt-in Oxfmt options that preserve the shared style settings.
 - `README.md`: install, use and adoption guidance for the shared configs.
 
+## Upgrading and releasing
+
+- [CHANGELOG.md](CHANGELOG.md): what each version adds, what to set up by hand
+  and what new findings to expect.
+- [docs/rollout.md](docs/rollout.md): how a version is released and rolled out
+  to consumers.
+
 ## Install
 
 Install as a git dependency pinned to a tag. The lockfile pins the commit.
