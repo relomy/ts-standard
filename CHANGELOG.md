@@ -4,6 +4,80 @@ What a consumer gets from each tag, what to set up by hand, and what new
 findings to expect. Versions before v0.6.0 are not covered. Newest first. To
 skip versions, follow every entry after the one you are on, oldest first.
 
+## v0.9.0
+
+A forgotten `await` now fails lint, and React files are checked for unsafe
+types ([issue](https://github.com/relomy/ts-standard/issues/35),
+[PR](https://github.com/relomy/ts-standard/pull/37)). Both are errors in the oxlint base:
+
+- `typescript/no-floating-promises`, `typescript/no-misused-promises` and
+  `typescript/await-thenable` for `**/*.{ts,tsx}`. Calls to `test`, `it`,
+  `describe`, `suite`, `skip`, `todo` and `only` from `node:test` may be left
+  unhandled.
+- The five
+  `typescript/no-unsafe-{argument,assignment,call,member-access,return}` rules
+  now cover `**/*.tsx` as well as `**/*.ts`.
+
+The installed package's `version` field still says `0.6.0`, so check the
+upgrade against the tag in `package.json` and the commit in the lockfile.
+
+### By hand
+
+- Point the dependency at the new tag:
+  `npm install --save-dev "github:relomy/ts-standard#v0.9.0"`.
+- Peer tool versions: no change from v0.8.0 (`typescript` 7.0.2, `oxlint`
+  1.94.0, `oxlint-tsgolint` 7.0.2008, `prettier` 3.10.0, `oxfmt` 0.81.0).
+- Look in the top-level `rules` of the repo's oxlint config for any of these
+  eight: `typescript/no-floating-promises`, `typescript/no-misused-promises`,
+  `typescript/await-thenable`, `typescript/no-unsafe-argument`,
+  `typescript/no-unsafe-assignment`, `typescript/no-unsafe-call`,
+  `typescript/no-unsafe-member-access`, `typescript/no-unsafe-return`. Such a
+  setting, even `"off"`, is now silently ignored on `.ts` and `.tsx` files,
+  because the shared `overrides` entry beats it. Nothing warns about this.
+  Delete it, or, if it says something the shared config does not, move it into
+  the repo's own `overrides` entry for `**/*.{ts,tsx}`.
+- Setting a rule again replaces its options. A local
+  `typescript/no-floating-promises` entry must repeat the `node:test`
+  allowance; `"error"` with no options drops it. The block to copy is under
+  [`node:test` calls](https://github.com/relomy/ts-standard/blob/v0.9.0/README.md#nodetest-calls).
+- software_factory: its top-level `no-floating-promises` setting with the
+  `SeatbeltTest` allowance is one of these, and its test wrappers fail until it
+  moves. Move it into an `overrides` entry for `**/*.{ts,tsx}`, keep
+  `{ "from": "file", "name": "SeatbeltTest" }` beside the `node:test`
+  allowance, and delete the top-level `no-misused-promises` and
+  `await-thenable` entries. Keep the `no-unsafe-*` entries for `**/*.ts`: its
+  ratchet reads the local config.
+- dk_dashboard: the five `typescript/no-unsafe-*` entries in the local
+  `**/*.tsx` override (added for dk_dashboard#306) can be deleted. Keep
+  `react/only-export-components` there, and keep the test-file exemptions.
+- A `.tsx` file must be in a `tsconfig.json` and have types for what it
+  imports, or its values are flagged as unsafe.
+- Only if other tooling reads the local oxlint config directly, such as a lint
+  ratchet (it does not follow `extends`): repeat the three promise rules, with
+  the allowance, and the five `no-unsafe-*` rules in a local `overrides` entry
+  for `**/*.{ts,tsx}`.
+- Optional: exempt test files that have a backlog, as in
+  [Exempting test files](https://github.com/relomy/ts-standard/blob/v0.9.0/README.md#exempting-test-files).
+
+### Expected findings
+
+New errors from the three promise rules in `.ts` and `.tsx` files, and from the
+`no-unsafe-*` rules in `.tsx` files. Measured with oxlint 1.94.0 on each
+consumer's `main` on 2026-12-26, with its local config as it was:
+
+| Consumer | Promise rules: production / tests | `no-unsafe-*` in `.tsx`: production / tests |
+| --- | --- | --- |
+| A private consumer | 0 / 0 | no `.tsx` files |
+| software_factory | 0 / 53, and 0 once the block above moves | no `.tsx` files |
+| dk_dashboard | 10 / 1 | 0 / 0 (379 in tests are exempted locally) |
+| FantasyFootballTracker (`web/`) | 0 / 0 | 0 / 20 |
+
+Other repos: not measured.
+
+Fix straightforward violations. For a larger backlog, list the files in an
+`overrides` entry rather than turning a rule off for the whole repo
+([adoption guidance](https://github.com/relomy/ts-standard/blob/v0.9.0/README.md#adoption-guidance)).
+
 ## v0.8.0
 
 Two size limits for functions in production code, both errors in the oxlint

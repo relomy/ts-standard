@@ -1,4 +1,11 @@
 {
   "extends": "ts-standard/tsconfig.json",
-  "include": ["good.ts", "oxfmt.config.ts", "bad/**/*.ts"]
+  "include": [
+    "good.ts",
+    "node-test-calls.ts",
+    "node-test-calls-react.tsx",
+    "oxfmt.config.ts",
+    "bad/**/*.ts",
+    "bad/**/*.tsx"
+  ]
 }

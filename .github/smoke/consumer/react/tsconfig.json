@@ -1,0 +1,5 @@
+{
+  "extends": "ts-standard/tsconfig.json",
+  "compilerOptions": { "jsx": "preserve" },
+  "include": ["**/*.tsx", "react.d.ts"]
+}
