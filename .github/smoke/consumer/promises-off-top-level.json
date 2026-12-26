@@ -1,0 +1,4 @@
+{
+  "extends": ["./.oxlintrc.json"],
+  "rules": { "typescript/no-floating-promises": "off" }
+}

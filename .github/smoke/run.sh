@@ -108,6 +108,25 @@ expect_fail "needless non-null assertion" no-unnecessary-type-assertion -- "$bin
 "$bin/oxlint" --deny-warnings needed-assertion.ts
 echo "the assertion rule is scoped to **/*.ts: a needless assertion in a .tsx file must pass"
 "$bin/oxlint" --deny-warnings needless-assertion-outside-ts.tsx
+echo "each promise rule must fail lint in .ts and .tsx files"
+for sample in bad/promises.ts bad/promises-react.tsx; do
+  for rule in no-floating-promises no-misused-promises await-thenable; do
+    expect_fail "$sample" "typescript($rule)" -- "$bin/oxlint" --deny-warnings "$sample"
+  done
+done
+echo "unawaited node:test calls must pass"
+"$bin/oxlint" --deny-warnings node-test-calls.ts node-test-calls-react.tsx
+echo "the same names from outside node:test must still be floating promises"
+out="$("$bin/oxlint" --deny-warnings bad/same-names.ts 2>&1)" && { echo "bad/same-names.ts unexpectedly passed" >&2; exit 1; }
+found="$(grep -cF "typescript(no-floating-promises)" <<<"$out")"
+[ "$found" -eq 7 ] || { echo "expected 7 floating promises, found $found" >&2; echo "$out" >&2; exit 1; }
+echo "a consumer changes these rules from its own overrides entry; a top-level setting is ignored"
+expect_fail "top-level off" "typescript(no-floating-promises)" -- "$bin/oxlint" --deny-warnings -c promises-off-top-level.json bad/same-names.ts
+"$bin/oxlint" --deny-warnings -c promises-off-override.json bad/same-names.ts
+echo "each no-unsafe rule must fail lint in a .tsx file"
+for rule in argument assignment call member-access return; do
+  expect_fail "unsafe .tsx sample" "typescript(no-unsafe-$rule)" -- "$bin/oxlint" --deny-warnings bad/unsafe.tsx
+done
 echo "a disable directive without a reason must fail lint"
 expect_fail "reasonless directive" require-disable-reason -- "$bin/oxlint" --deny-warnings bad/reasonless.ts
 echo "the newly enabled anti-slop rules must fail lint"
@@ -168,7 +187,14 @@ mkdir "$full"
 write_consumer oxlint-consumer "$full/package.json" @types/node oxlint oxlint-tsgolint typescript
 cp "$consumer/.oxlintrc.json" "$consumer/tsconfig.json" "$full/"
 mkdir "$full/bad"
-cp "$consumer/bad/newly-enabled.ts" "$full/bad/"
+cp "$consumer/bad/newly-enabled.ts" "$consumer/bad/promises.ts" "$consumer/bad/promises-react.tsx" "$consumer/bad/unsafe.tsx" "$full/bad/"
+cp "$consumer/node-test-calls.ts" "$consumer/node-test-calls-react.tsx" "$full/"
 (cd "$full" && npm install --ignore-scripts --no-audit --no-fund --save-dev "../$tarball")
 expect_fail "installed consumer nkzw rule" no-reflect-get -- bash -c 'cd "$1" && ./node_modules/.bin/oxlint --deny-warnings bad/newly-enabled.ts' _ "$full"
+echo "the installed base reports the promise and no-unsafe rules and allows node:test calls"
+for sample in bad/promises.ts bad/promises-react.tsx; do
+  expect_fail "installed $sample" "typescript(no-floating-promises)" "typescript(no-misused-promises)" "typescript(await-thenable)" -- bash -c 'cd "$1" && ./node_modules/.bin/oxlint --deny-warnings "$2"' _ "$full" "$sample"
+done
+expect_fail "installed unsafe .tsx sample" "typescript(no-unsafe-argument)" "typescript(no-unsafe-assignment)" "typescript(no-unsafe-call)" "typescript(no-unsafe-member-access)" "typescript(no-unsafe-return)" -- bash -c 'cd "$1" && ./node_modules/.bin/oxlint --deny-warnings bad/unsafe.tsx' _ "$full"
+(cd "$full" && ./node_modules/.bin/oxlint --deny-warnings node-test-calls.ts node-test-calls-react.tsx)
 echo "smoke ok"

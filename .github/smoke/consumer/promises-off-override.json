@@ -1,0 +1,9 @@
+{
+  "extends": ["./.oxlintrc.json"],
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx}"],
+      "rules": { "typescript/no-floating-promises": "off" }
+    }
+  ]
+}

@@ -100,7 +100,9 @@ them in the consumer. Type-aware rules need `oxlint-tsgolint` and a
 `--tsconfig`). The `@nkzw/oxlint-config` plugin comes with this package, so
 the consumer doesn't list it.
 
-A consumer's own `rules` override the base.
+A consumer's own top-level `rules` override the base's top-level `rules`, but
+not the rules the base or a preset sets in `overrides`. See
+[Changing a rule the shared config sets in `overrides`](#changing-a-rule-the-shared-config-sets-in-overrides).
 
 ### React and Vite
 
@@ -220,11 +222,18 @@ For the commit-msg hook, see [Commit subjects](#commit-subjects).
 ## oxlint base
 
 - `correctness`, `suspicious` and `perf` are all errors.
-- Type-aware linting is on. Every type-aware rule outside the six below is
-  explicitly off in the base (enabling them adds many diagnostics). The five
-  `typescript/no-unsafe-{argument,assignment,call,member-access,return}` and
-  `typescript/no-unnecessary-type-assertion` (an `as` cast or `!` that changes
-  nothing) are errors for `**/*.ts`.
+- Type-aware linting is on. Every type-aware rule outside the nine below is
+  explicitly off in the base (enabling them adds many diagnostics).
+- The three promise rules `typescript/no-floating-promises`,
+  `typescript/no-misused-promises` and `typescript/await-thenable` are errors
+  for `**/*.{ts,tsx}`, so a forgotten `await` fails lint. A `node:test` call
+  may be left unhandled; see [`node:test` calls](#nodetest-calls).
+- The five
+  `typescript/no-unsafe-{argument,assignment,call,member-access,return}` are
+  errors for `**/*.{ts,tsx}`. A `.tsx` file needs types for what it imports
+  (React included): a value without a type is flagged.
+- `typescript/no-unnecessary-type-assertion` (an `as` cast or `!` that changes
+  nothing) is an error for `**/*.ts`.
 - `ts-standard/max-llm-tokens` is an error with a budget of 5,000 estimated
   LLM tokens. It estimates `ceil(L / 4)`, where `L` is the sum of each line's
   JavaScript string length after trimming leading and trailing whitespace.
@@ -274,6 +283,89 @@ Off, with the reason:
 - `quality/no-unknown-type-aliases`: aliasing `unknown` to name a boundary
   type is acceptable. (It was an error in v0.1.0.)
 
+### `node:test` calls
+
+`node:test` functions return promises that the test runner waits for, so
+`no-floating-promises` allows these names, from `node:test` only: `test`, `it`,
+`describe`, `suite`, `skip`, `todo` and `only`. The last three cover `it.skip`,
+`test.only` and the like. A function with the same name from anywhere else is
+still flagged, and so is a floating promise inside a test body.
+
+A consumer that sets the rule again, for example to add its own wrapper,
+replaces the options. It must repeat the `node:test` allowance:
+
+```json
+{
+  "extends": ["./node_modules/ts-standard/oxlintrc.json"],
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx}"],
+      "rules": {
+        "typescript/no-floating-promises": [
+          "error",
+          {
+            "allowForKnownSafeCalls": [
+              {
+                "from": "package",
+                "package": "node:test",
+                "name": [
+                  "test",
+                  "it",
+                  "describe",
+                  "suite",
+                  "skip",
+                  "todo",
+                  "only"
+                ]
+              },
+              { "from": "file", "name": "MyTestWrapper" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+`"error"` with no options in such an entry also drops the allowance.
+
+### Changing a rule the shared config sets in `overrides`
+
+In oxlint, an `overrides` entry beats top-level `rules`, including a consumer's
+top-level rules over the shared entry. A top-level setting for one of these
+rules, even `"off"`, is silently ignored on the files listed:
+
+| Rules | Files |
+| --- | --- |
+| The three promise rules and five `no-unsafe-*` rules | `**/*.{ts,tsx}` |
+| `typescript/no-unnecessary-type-assertion` | `**/*.ts` |
+| `eslint/max-lines-per-function`, `eslint/complexity` | test code (turned off) |
+| `react/rules-of-hooks`, `react/exhaustive-deps` (React preset) | JS and TS |
+| `react/only-export-components` (Vite preset) | `**/*.{jsx,tsx}` |
+
+Set them in the consumer's own `overrides`.
+
+### Exempting test files
+
+The promise and `no-unsafe-*` rules also check test files. To exempt some, add
+an `overrides` entry that lists them:
+
+```json
+{
+  "extends": ["./node_modules/ts-standard/oxlintrc.json"],
+  "overrides": [
+    {
+      "files": ["src/legacy.test.ts", "src/legacy.test.tsx"],
+      "rules": {
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off"
+      }
+    }
+  ]
+}
+```
+
 ### Raising a size limit for one file
 
 A consumer sets a higher limit for one file with an `overrides` entry in its
@@ -307,7 +399,7 @@ own oxlint config. Repeat the options, because an override replaces them:
 - Repos with a ratchet keep it. Shared configuration never replaces a stricter
   local mechanism. Consumer tooling that reads the local oxlint config
   directly (it does not follow `extends`) must repeat rules locally, including
-  `ts-standard/max-llm-tokens`, the six type-aware rules, the two size rules
+  `ts-standard/max-llm-tokens`, the nine type-aware rules, the two size rules
   (`eslint/max-lines-per-function` and `eslint/complexity`) and the override
   that turns the size rules off for test code.
 - Tooling keyed on `eslint/max-lines` or `eslint(max-lines)`, such as a lint
