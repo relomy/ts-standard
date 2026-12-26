@@ -132,15 +132,22 @@ optional ` (#N)` suffixes. Types: `feat`, `fix`, `perf`, `refactor`, `test`,
   `npm install --save-dev "github:relomy/ts-standard#v0.6.0"`.
 - Peer tool versions: no change from v0.5.1 (`typescript` 7.0.2, `oxlint`
   1.94.0, `oxlint-tsgolint` 7.0.2008, `prettier` 3.10.0, `oxfmt` 0.81.0).
-- Optional: check commit messages in a `commit-msg` hook. With husky, put this
-  in `.husky/commit-msg`:
+- Check commit messages in a `commit-msg` hook. All consumers follow this one
+  rule. With husky, put this in `.husky/commit-msg`; with another hooks directory,
+  put it in that directory's `commit-msg`:
 
   ```sh
   npx --no-install ts-standard-commit-subject --file "$1"
   ```
 
-- Optional: check PR titles in CI, in a step that runs after dependencies are
-  installed. Pass the title through `env` and never interpolate it into the
+  If `package.json` is in a subfolder, run the command from that folder and pass
+  the message file as an absolute path: Git gives `$1` relative to the repo root.
+
+- If the repo squash-merges, check PR titles in CI too, because the title becomes
+  the commit subject. Use a step that runs after dependencies are installed, and
+  add `edited` to the workflow's `pull_request` types
+  (`[opened, edited, synchronize, reopened]`) so a title fix
+  re-runs it. Pass the title through `env` and never interpolate it into the
   script (shell injection):
 
   ```yaml
@@ -149,9 +156,11 @@ optional ` (#N)` suffixes. Types: `feat`, `fix`, `perf`, `refactor`, `test`,
     run: npx --no-install ts-standard-commit-subject "$PR_TITLE"
   ```
 
-- Optional: if you add either check, remove the repo's own commit-subject
-  script, if it has one.
+- If the repo has its own commit-subject script, replace each call to it, then
+  delete it. Compare the rules first: if the repo needs a type this rule rejects,
+  or a required scope, stop and ask its owner.
 
 ### Expected findings
 
-None.
+None from lint. The hook and the PR-title step reject subjects that do not match
+the rule; existing history is not checked.
